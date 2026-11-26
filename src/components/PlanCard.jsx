@@ -19,29 +19,35 @@ export default function PlanCard({ tier, className, tag, children }) {
       </header>
 
       <div className="border-y border-ink-950/10 py-5">
-        {PRICES_ANNOUNCED ? (
-          // The saving sits at the right of the price line; it wraps under the
-          // price when the card is too narrow (phones).
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
-            <p className="font-serif text-4xl text-ink-950">
-              {tier.wasPrice && (
-                <>
-                  <span className="sr-only">Was ${tier.wasPrice}, now </span>
-                  <s aria-hidden="true" className="mr-2.5 text-2xl text-ink-950/50 decoration-[1.5px]">
-                    ${tier.wasPrice}
-                  </s>
-                </>
-              )}
-              <span className="align-top text-xl">$</span>
-              {tier.price}
-              <span className="ml-1 font-sans text-sm font-medium text-ink-950/60">per month</span>
-            </p>
-            {tier.wasPrice && (
-              <p className="rounded-full bg-accent/12 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-accent-dark">
-                Save ${tier.wasPrice - tier.price} a month
+        {PRICES_ANNOUNCED && tier.offerPercent ? (
+          // Black Friday (data/blackFriday.js, Louie 2026-11-26): the tag sits
+          // right of the price in two short lines, "per month" under the price.
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="min-w-0">
+              <p className="font-serif text-[2rem] whitespace-nowrap text-ink-950 sm:text-4xl">
+                <span className="sr-only">Was ${tier.wasPrice}, now </span>
+                <s aria-hidden="true" className="mr-2 text-xl text-ink-950/50 decoration-[1.5px] sm:mr-2.5 sm:text-2xl">
+                  ${tier.wasPrice}
+                </s>
+                <span className="align-top text-xl">$</span>
+                {tier.price}
               </p>
-            )}
+              <p className="mt-1 text-sm font-medium text-ink-950/60">per month</p>
+            </div>
+            <p className="shrink-0 rounded-2xl bg-accent/12 px-3 py-1.5 text-sm leading-tight font-semibold text-accent-dark">
+              Black Friday
+              <br />
+              {tier.offerPercent}% off
+            </p>
           </div>
+        ) : PRICES_ANNOUNCED ? (
+          // The regular price, plain (Dr. Antonious, 2026-11-26: no crossed-out
+          // former price; the only promotion is a sale like Black Friday).
+          <p className="font-serif text-4xl text-ink-950">
+            <span className="align-top text-xl">$</span>
+            {tier.price}
+            <span className="ml-1 font-sans text-sm font-medium text-ink-950/60">per month</span>
+          </p>
         ) : (
           <p className="inline-flex items-center gap-2 rounded-full bg-accent/12 px-3.5 py-1.5 text-sm font-semibold text-accent-dark">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-dark" />

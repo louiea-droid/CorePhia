@@ -399,6 +399,46 @@ body {
   }
 }
 
+/* Black Friday banner (BlackFridayBanner.jsx): the line drawn through the old
+   price on each plan pick. Remove with the banner. */
+@keyframes bf-strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bf-strike {
+  transform-origin: left;
+  animation: bf-strike 0.45s ease-out 0.1s both;
+}
+/* The homepage pill and the Membership banner share one view-transition name,
+   so clicking the pill grows it into the banner (BlackFridayPromo). */
+.bf-morph {
+  view-transition-name: bf-offer;
+}
+::view-transition-group(bf-offer) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(bf-offer),
+::view-transition-new(bf-offer) {
+  height: 100%;
+  animation-duration: 0.3s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-strike {
+    animation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Loading placeholders (admin skeletons) shimmer gently. */
 @keyframes shimmer {
   from {

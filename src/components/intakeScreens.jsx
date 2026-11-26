@@ -1,7 +1,9 @@
 // This is a data module (SCREENS, PLANS) whose helpers happen to be JSX, not a
 // component module, so fast refresh reloading the page when it changes is fine.
 /* oxlint-disable react/only-export-components */
+import { useState } from "react"
 import { PLANS_SHOWN, PRICES_ANNOUNCED, tiers } from "../data/pricingTiers"
+import { offerIsLive, offerTier } from "../data/blackFriday"
 import DatePicker from "./DatePicker"
 import { ArrowRightIcon, CheckCircleIcon, LockIcon } from "./icons"
 import Select, { SET_VALUE_EVENT } from "./Select"
@@ -220,9 +222,11 @@ const ChoiceCards = (props) => <OptionCards type="radio" required {...props} />
 // on and "please pick one" anchors to the card), with room for the price and
 // what each plan includes. Selection: thicker accent border plus a filled dot.
 function PlanCards({ defaultValue }) {
+  const [offerLive] = useState(offerIsLive)
   return (
     <div className="space-y-3">
-      {tiers.map((tier) => {
+      {tiers.map((plain) => {
+        const tier = offerTier(plain, offerLive)
         const price = PRICES_ANNOUNCED ? `$${tier.price} a month` : "price coming soon"
         return (
           <label
@@ -246,6 +250,11 @@ function PlanCards({ defaultValue }) {
                     <>
                       <span className="font-serif text-3xl">${tier.price}</span>
                       <span className="text-sm text-ink-950/70"> a month</span>
+                      {tier.saveLabel && (
+                        <span className="ml-2 text-sm font-semibold whitespace-nowrap text-accent-dark">
+                          {tier.saveLabel}
+                        </span>
+                      )}
                     </>
                   ) : (
                     <span className="text-sm text-ink-950/70">Price coming soon</span>

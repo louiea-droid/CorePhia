@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async"
+import BlackFridayBanner from "../components/BlackFridayBanner"
 import PricingSection from "../components/PricingSection"
 import { PRICES_ANNOUNCED, tiers } from "../data/pricingTiers"
 
@@ -39,6 +40,7 @@ export default function Membership() {
         <link rel="canonical" href="https://corephia.com/membership" />
         {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
       </Helmet>
+      <BlackFridayBanner />
       <PricingSection headingAs="h1" />
     </>
   )

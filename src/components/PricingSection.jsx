@@ -1,4 +1,6 @@
 import { PRICES_ANNOUNCED, tiers } from "../data/pricingTiers"
+import { useState } from "react"
+import { offerIsLive, offerTier } from "../data/blackFriday"
 import PlanCard from "./PlanCard"
 import { useReveal } from "../hooks/useReveal"
 import { LockIcon, PillBottleIcon, ShieldCheckIcon } from "./icons"
@@ -42,6 +44,7 @@ export default function PricingSection({ headingAs: Heading = "h2" }) {
   // The heading is the hero on /membership (its only use), so it starts shown.
   const [headingRef, headingVisible] = useReveal(true)
   const [badgesRef, badgesVisible] = useReveal()
+  const [offerLive] = useState(offerIsLive)
 
   return (
     <section
@@ -66,7 +69,7 @@ export default function PricingSection({ headingAs: Heading = "h2" }) {
 
         <ul className="mx-auto mt-12 grid max-w-4xl gap-6 text-left lg:grid-cols-2">
           {tiers.map((tier, index) => (
-            <PricingCard key={tier.name} tier={tier} index={index} />
+            <PricingCard key={tier.name} tier={offerTier(tier, offerLive)} index={index} />
           ))}
         </ul>
 
