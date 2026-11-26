@@ -16,21 +16,23 @@ const PLANS = tiers
 const money = (n) => n.toFixed(2).replace(/\.00$/, "")
 const DROP_MS = 700
 
-// The small pill above the homepage headline (Louie, 2026-11-26): links to
-// /membership. Clicking it is a view transition: the pill grows into the
-// banner (both are .bf-morph, index.css) and the banner then drops the price
-// once (state.fromPromo). Started by hand because Link's viewTransition prop
-// needs a data router and the app uses BrowserRouter. Browsers without view
-// transitions, reduced motion, and new-tab clicks just navigate. Gone after
-// OFFER_ENDS.
-// The pill's view transition, so the banner starts its price drop only once the
+// The announcement in the blue strip above the header (Louie, 2026-11-26; it
+// started as a pill above the homepage headline): links to /membership, and
+// isn't shown there. Clicking it is a view transition: the strip's message
+// grows into the banner (both are .bf-morph, index.css) and the banner then
+// drops the price once (state.fromPromo). Started by hand because Link's
+// viewTransition prop needs a data router and the app uses BrowserRouter.
+// Browsers without view transitions, reduced motion, and new-tab clicks just
+// navigate. Renders nothing after OFFER_ENDS (Header then shows the plain strip).
+// The view transition, so the banner starts its price drop only once the
 // transition has finished (animation frames are held back while it plays).
 let arrival = null
 
-export function BlackFridayPromo({ className = "" }) {
+export function BlackFridayPromo() {
   const [live] = useState(offerIsLive)
   const navigate = useNavigate()
-  if (!live) return null
+  const onMembership = useLocation().pathname.replace(/\/$/, "") === "/membership"
+  if (!live || onMembership) return null
 
   const go = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
@@ -47,11 +49,13 @@ export function BlackFridayPromo({ className = "" }) {
       to="/membership"
       state={{ fromPromo: true }}
       onClick={go}
-      className={`bf-morph inline-flex items-center gap-2 rounded-full bg-ink-950 py-1 pr-2.5 pl-1 text-sm font-medium text-white transition-colors duration-200 hover:bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark ${className}`}
+      className="group flex items-center justify-center gap-2 px-4 pt-2 pb-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
     >
-      <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-ink-950">Black Friday</span>
-      Up to {MAX_PERCENT}% off your first month
-      <ChevronRightIcon className="size-4 text-paper-200" />
+      <span className="bf-morph flex items-center gap-2">
+        <span className="rounded-full bg-ink-950 px-2.5 py-0.5 text-xs font-semibold text-white">Black Friday</span>
+        <span className="underline-offset-4 group-hover:underline">Up to {MAX_PERCENT}% off your first month</span>
+        <ChevronRightIcon className="size-4 text-white/80" />
+      </span>
     </Link>
   )
 }
@@ -123,7 +127,7 @@ export default function BlackFridayBanner() {
           <p className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-3 sm:gap-x-3.5">
             {/* Announced when the plan switch changes the price. */}
             <span className="sr-only" aria-live="polite">
-              {plan.name}: ${money(plan.now)} for your first month instead of ${plan.was}, then ${plan.was} a month.
+              {plan.name}: ${money(plan.now)} for your first month instead of ${plan.was}. You save ${money(plan.was - plan.now)}.
             </span>
             <span aria-hidden="true" className="relative font-serif text-xl text-paper-200/70 sm:text-2xl">
               ${plan.was}
@@ -139,7 +143,7 @@ export default function BlackFridayBanner() {
             </span>
           </p>
           <p aria-hidden="true" className="mt-1 text-[13px] font-semibold text-accent sm:mt-1.5 sm:text-sm">
-            You save ${money(plan.was - plan.now)}. Then ${plan.was} a month.
+            You save ${money(plan.was - plan.now)}.
           </p>
         </div>
 
