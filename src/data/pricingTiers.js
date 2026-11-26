@@ -18,9 +18,6 @@ export const tiers = [
     icon: LeafIcon,
     description: "Essential support to kickstart your journey, with nutrition and workout guidance.",
     price: "299",
-    // Crossed-out price on /membership only (Dr. Antonious, 2026-11-19).
-    // Remove to drop the discount display.
-    wasPrice: "349",
     // Elation membership sign-up; the intake sends the patient here after the
     // form is saved (Louie, 2026-11-13).
     enrollUrl: "https://app.elationemr.com/membership/1449583043739652/1451540339032515",
@@ -51,7 +48,6 @@ export const tiers = [
     icon: CrownIcon,
     description: "Our most hands-on plan, with more time from your provider, dietitian and trainer.",
     price: "349",
-    wasPrice: "399",
     enrollUrl: "https://app.elationemr.com/membership/1449583043739652/1451543320199619",
     highlightsLead: "Everything in Core, plus",
     highlights: [

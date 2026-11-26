@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { useIntro } from "../hooks/useIntro"
 import { MealPlateArt } from "./Artwork"
+import { BlackFridayPromo } from "./BlackFridayBanner"
 import {
   ChevronRightIcon,
   ClipboardCheckIcon,
@@ -46,6 +47,9 @@ export default function Hero() {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6">
+        <BlackFridayPromo
+          className={`mb-5 transition-opacity duration-1000 ease-out-smooth ${headlineIn ? "opacity-100" : "opacity-0"}`}
+        />
         <h1
           id="hero-heading"
           className={`font-serif text-5xl leading-[1.05] text-ink-950 transition-all duration-1000 ease-out-smooth sm:text-6xl ${

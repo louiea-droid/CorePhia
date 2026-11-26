@@ -369,11 +369,9 @@ plan: `docs/superpowers/plans/2026-11-13-elation-phase-a-retire.md`.
 ## Membership (2026-09-30)
 
 `/membership` shows two plans, Core ($299) and Core Complete ($349) a month. Core+ was merged
-into Core on 2026-11-02 (Louie). `/pricing` redirects there. **Promo display (Dr. Antonious via
-Louie, 2026-11-19):** the /membership cards show the old price crossed out ($349 for Core, $399
-for Core Complete) beside the current one, with a "Save $50 a month" tag (`wasPrice` in
-`pricingTiers.js`, rendered by `PlanCard`; remove `wasPrice` to drop it). The intake plan step,
-the FAQ and the JSON-LD show only the current price. Two switches in
+into Core on 2026-11-02 (Louie). `/pricing` redirects there. **No crossed-out former price** (Dr. Antonious,
+2026-11-26): $299 and $349 are the regular prices; the 2026-11-19 "Save $50" display
+(`wasPrice`) is gone, and only a sale (Black Friday, below) crosses out the regular price. Two switches in
 `data/pricingTiers.js`: `PLANS_SHOWN` (plans on the page, the intake plan question, `?plan=`
 preselect) and `PRICES_ANNOUNCED` (false = "Coming soon"). Plans and features are still
 placeholders awaiting the client, and must match what is set up in Elation billing. The Core
@@ -395,13 +393,22 @@ with an "Add your card" button, and the default Welcome receipt links both plans
 card-on-file view in Applicants is not built: plan it first (needs Elation data, Phase B).
 To cancel, call or email us. Cancellation and refund terms
 are still "confirmed in writing at enrollment".
-**Black Friday (2026-11-26, Louie, mockup option A), parked on branch `black-friday` (248d0e6,
-not merged, not deployed; mockups in `docs/mockups/black-friday/` there):** `/black-friday` (`pages/BlackFriday.jsx`),
-25% off both plans for 24 hours, ending Fri 2026-11-27 11:59 PM ET (`OFFER_ENDS`); after that it
-says the offer has ended and links to /membership. `noindex`, not in the sitemap, prerendered and on
-the GA allowlist. "Get started" goes to `/intake?plan=…&src=blackfriday`. The discount itself must be
-set up in Elation billing (the intake's plan step and `enrollUrl` still show full price). No
-countdown timer. Remove the route, prerender entry and GA entry once it's over.
+**Black Friday (2026-11-26, Louie), not committed, not deployed:** on /membership only (the
+separate `/black-friday` page was dropped). Core 15% off ($254.99), Core Complete 25% off
+($261.99), each its own Elation sign-up; all in `data/blackFriday.js` (`OFFER`: percent, the price
+Elation charges, `enrollUrl`). A banner above the plans (`BlackFridayBanner.jsx`, mockup option A: a Core / Core Complete
+switch, the price drops from the regular to the sale one with a line drawn through the old
+price (`.bf-strike` in `index.css`), "You keep $… every month", and "Get started with {plan}" →
+`/intake?plan=…&src=blackfriday`; smaller on phones), a small "Black Friday · Up to 25% off
+membership" pill above the homepage headline linking to /membership (`BlackFridayPromo`, same
+file; clicking it is a view transition, the pill grows into the banner via `.bf-morph`, then the
+price drops once; started by hand with `document.startViewTransition` + `flushSync` because
+Link's `viewTransition` prop needs a data router and the app uses `BrowserRouter`), a two-line "Black Friday / 15% off" tag right of the price on the plan cards (`offerPercent`),
+sale prices on the plan cards and the intake's plan step, and every form sent during the sale goes to
+the sale sign-up. No end time shown and no countdown (Louie), but it all switches off by itself at
+`OFFER_ENDS` (Fri 2026-11-27 11:59 PM ET). Also in the worktree `D:\COREPHIA\corephia-bf` (branch
+`black-friday`) for a deploy that leaves out the checkpoint screens. Remove `blackFriday.js` and its
+uses once it's over.
 
 ## Admin (what is left after Elation)
 
@@ -602,6 +609,7 @@ and intake branches, so every route change passes through). **Never paste Google
   `intakeSource.check.js`) keeps 1 to 40 of `a-z0-9_-`, saved as `visit.source`, allowed
   by `firestore.rules` (optional), shown as "Came from" in Applicants, and named in the
   privacy policy. Only a link straight to `/intake` carries it. Not deployed yet.
+- **Questions removed (Dr. Antonious via Louie, 2026-11-26, not committed):** tobacco, water, meals per day and daily calories are gone from the intake screens, the review and the privacy policy. The record still sends their keys empty so `firestore.rules` needs no change yet; drop the keys from `buildIntakeRecord`, the rules, the rules test and the admin (Applicants, Dashboard charts, `analytics.js`, `seedRecords.js`) once the full list of cuts is settled.
 - **A reload keeps the intake answers** (Louie, 2026-11-18): `readDraft`/`writeDraft` in
   `PatientIntakeForm.jsx` keep them and the current screen in this tab's **sessionStorage**
   (`corephia:intake-draft`), erased on send, on leaving the form (unmount) and when the tab

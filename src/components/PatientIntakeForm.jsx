@@ -9,6 +9,7 @@ import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, CloseIcon } from "./
 import { EXACT, PLANS, SCREENS, enrollUrlFor, sectionFor } from "./intakeScreens"
 import { SET_VALUE_EVENT } from "./Select"
 import { cleanSource } from "../lib/intakeSource"
+import { offerEnrollUrl } from "../data/blackFriday"
 
 const MULTI_FIELDS = new Set(["conditions", "familyHistory"])
 const NONE = "None of the above"
@@ -800,7 +801,8 @@ export default function PatientIntakeForm() {
     const slowTimer = setTimeout(() => setSlowSend(true), SLOW_SEND_MS)
     try {
       await submitIntakeRecord(record)
-      setEnrollUrl(enrollUrlFor(record.visit.membershipPlan))
+      const plan = record.visit.membershipPlan
+      setEnrollUrl(offerEnrollUrl(plan) || enrollUrlFor(plan))
       setStatus("sent")
     } catch (cause) {
       // Never fall through to the confirmation screen on a failure — it tells
