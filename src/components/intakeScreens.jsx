@@ -227,7 +227,11 @@ function PlanCards({ defaultValue }) {
     <div className="space-y-3">
       {tiers.map((plain) => {
         const tier = offerTier(plain, offerLive)
-        const price = PRICES_ANNOUNCED ? `$${tier.price} a month` : "price coming soon"
+        const price = !PRICES_ANNOUNCED
+          ? "price coming soon"
+          : tier.saveLabel
+            ? `$${tier.price} for the first month, then $${tier.wasPrice} a month`
+            : `$${tier.price} a month`
         return (
           <label
             key={tier.name}
@@ -249,10 +253,11 @@ function PlanCards({ defaultValue }) {
                   {PRICES_ANNOUNCED ? (
                     <>
                       <span className="font-serif text-3xl">${tier.price}</span>
-                      <span className="text-sm text-ink-950/70"> a month</span>
+                      <span className="text-sm text-ink-950/70">{tier.saveLabel ? " first month" : " a month"}</span>
                       {tier.saveLabel && (
-                        <span className="ml-2 text-sm font-semibold whitespace-nowrap text-accent-dark">
-                          {tier.saveLabel}
+                        <span className="block text-sm text-ink-950/70">
+                          Then ${tier.wasPrice} a month.{" "}
+                          <span className="font-semibold text-accent-dark">{tier.saveLabel}</span>
                         </span>
                       )}
                     </>

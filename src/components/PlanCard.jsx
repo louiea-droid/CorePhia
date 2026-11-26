@@ -21,7 +21,8 @@ export default function PlanCard({ tier, className, tag, children }) {
       <div className="border-y border-ink-950/10 py-5">
         {PRICES_ANNOUNCED && tier.offerPercent ? (
           // Black Friday (data/blackFriday.js, Louie 2026-11-26): the tag sits
-          // right of the price in two short lines, "per month" under the price.
+          // right of the price in two short lines. The sale is for the first
+          // month only (Louie, 2026-11-26), so the regular price follows it.
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="min-w-0">
               <p className="font-serif text-[2rem] whitespace-nowrap text-ink-950 sm:text-4xl">
@@ -32,7 +33,9 @@ export default function PlanCard({ tier, className, tag, children }) {
                 <span className="align-top text-xl">$</span>
                 {tier.price}
               </p>
-              <p className="mt-1 text-sm font-medium text-ink-950/60">per month</p>
+              <p className="mt-1 text-sm font-medium text-ink-950/60">
+                first month, then ${tier.wasPrice} a month
+              </p>
             </div>
             <p className="shrink-0 rounded-2xl bg-accent/12 px-3 py-1.5 text-sm leading-tight font-semibold text-accent-dark">
               Black Friday

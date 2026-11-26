@@ -37,7 +37,7 @@ export const offerTier = (tier, live) => {
     wasPrice: tier.price,
     price: offer.price,
     offerPercent: offer.percent, // PlanCard's two-line tag beside the price
-    saveLabel: `Black Friday: ${offer.percent}% off`, // the intake's plan step
+    saveLabel: `Black Friday: ${offer.percent}% off your first month`, // the intake's plan step
   }
 }
 
