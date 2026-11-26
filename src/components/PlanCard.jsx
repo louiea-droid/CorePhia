@@ -25,11 +25,9 @@ export default function PlanCard({ tier, className, tag, children }) {
           // month only (Louie, 2026-11-26), so the regular price follows it.
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="min-w-0">
-              <p className="font-serif text-[2rem] whitespace-nowrap text-ink-950 sm:text-4xl">
-                <span className="sr-only">Was ${tier.wasPrice}, now </span>
-                <s aria-hidden="true" className="mr-2 text-xl text-ink-950/50 decoration-[1.5px] sm:mr-2.5 sm:text-2xl">
-                  ${tier.wasPrice}
-                </s>
+              {/* No crossed-out price (Louie, 2026-11-26): the regular price is
+                  named in the line below instead. */}
+              <p className="font-serif text-4xl whitespace-nowrap text-ink-950">
                 <span className="align-top text-xl">$</span>
                 {tier.price}
               </p>

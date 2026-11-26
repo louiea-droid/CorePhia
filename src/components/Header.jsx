@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { useIntro } from "../hooks/useIntro"
 import { PATIENT_PORTAL_URL } from "../lib/siteContact"
+import { BlackFridayPromo } from "./BlackFridayBanner"
 import { MenuIcon } from "./icons"
 import MobileMenu from "./MobileMenu"
 
@@ -49,12 +50,16 @@ export default function Header() {
           barIn ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
         }`}
       >
-        {/* Purely decorative: the header's rounded top corners reveal this
-            strip through the curve. The header's -mt-4 overlap (16px) has to
-            be at least its rounded-t-2xl radius (16px), or the strip runs out
-            partway down the arc and the colour ends on a hard horizontal
-            edge. Height is that overlap plus the 12px meant to stay visible. */}
-        <div className="h-7 bg-accent-dark" aria-hidden="true" />
+        {/* The header's rounded top corners reveal this strip through the
+            curve. The header's -mt-4 overlap (16px) has to be at least its
+            rounded-t-2xl radius (16px), or the strip runs out partway down the
+            arc and the colour ends on a hard horizontal edge: pb-4 is that
+            overlap. Above it, the Black Friday message during the sale, else
+            the 12px meant to stay visible. */}
+        <div className="bg-accent-dark pb-4">
+          <BlackFridayPromo />
+          <div className="h-3 not-first:hidden" aria-hidden="true" />
+        </div>
       </div>
 
       <header
