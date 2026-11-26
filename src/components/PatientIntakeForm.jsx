@@ -10,7 +10,7 @@ import { EXACT, PLANS, SCREENS, enrollUrlFor, goalLabel, sectionFor } from "./in
 import { goalWeightFor } from "./goalMath"
 import { SET_VALUE_EVENT } from "./Select"
 import { cleanSource } from "../lib/intakeSource"
-import { offerEnrollUrl } from "../data/blackFriday"
+import { offerEnrollUrl, offerIsLive } from "../data/blackFriday"
 
 const MULTI_FIELDS = new Set(["conditions", "familyHistory"])
 const NONE = "None of the above"
@@ -287,7 +287,10 @@ function buildIntakeRecord(form, source) {
       currentWeightLb: text("currentWeight"),
       // Typed for "I have a goal weight in mind", else worked out from the
       // percentage (goalMath.js); the goal is saved as its label.
-      goalWeightLb: String(goalWeightFor(text("currentWeight"), text("weightLossGoal"), text("goalWeight")) ?? ""),
+      goalWeightLb:
+        text("weightLossGoal") === EXACT
+          ? text("goalWeight")
+          : String(goalWeightFor(text("currentWeight"), text("weightLossGoal"), "") ?? ""),
       weightLossGoalRange: range("weightLossGoal") && goalLabel(range("weightLossGoal")),
       highestAdultWeightLb: text("highestWeight"),
     },
@@ -527,6 +530,8 @@ export default function PatientIntakeForm() {
   // The screen the patient just left, so the one after an encouragement
   // screen can enter with its own transition (animate-after-moment).
   const [fromId, setFromId] = useState(null)
+  // Black Friday, read once when the form opens (as the plan step does).
+  const [offerLive] = useState(offerIsLive)
   const [dirty, setDirty] = useState(Boolean(draft))
   const [fieldError, setFieldError] = useState("")
   // The review answer being edited: { screenIds, opener }, or null.
@@ -819,7 +824,7 @@ export default function PatientIntakeForm() {
     try {
       await submitIntakeRecord(record)
       const plan = record.visit.membershipPlan
-      setEnrollUrl(offerEnrollUrl(plan) || enrollUrlFor(plan))
+      setEnrollUrl(offerEnrollUrl(plan, offerLive) || enrollUrlFor(plan))
       setStatus("sent")
     } catch (cause) {
       // Never fall through to the confirmation screen on a failure — it tells

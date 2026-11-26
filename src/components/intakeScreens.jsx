@@ -267,11 +267,18 @@ const joined = (values) => (values?.length ? values.join(", ") : "")
 const detail = (gate, text) => (gate === "no" ? "None" : text)
 
 // The goal weight under the weight answers, worked out as the patient types.
+// A typed goal must be below the current weight (else Continue stays off, see
+// typedGoalTooHigh in the weight screen's ready).
+const typedGoalTooHigh = (a) =>
+  a.weightLossGoal === EXACT && a.goalWeight && a.currentWeight && Number(a.goalWeight) >= Number(a.currentWeight)
+
 function GoalWeightReadout({ answers }) {
   const goal = goalWeightFor(answers.currentWeight, answers.weightLossGoal, answers.goalWeight)
   return (
     <p aria-live="polite" className="min-h-6 text-ink-950/70">
-      {goal && answers.weightLossGoal !== EXACT ? (
+      {typedGoalTooHigh(answers) ? (
+        <span className="font-medium text-brand-dark">Your goal weight needs to be below your current weight.</span>
+      ) : goal && answers.weightLossGoal !== EXACT ? (
         <>
           Your goal weight: <strong className="font-semibold text-ink-950">{goal} lbs</strong>
         </>
@@ -595,7 +602,12 @@ export const SCREENS = [
     // when each box first appears, so the keyboard follows along.
     ready: (a) =>
       Boolean(
-        a.weightLossGoal && a.currentWeight && a.heightFeet && a.highestWeight && (a.weightLossGoal !== EXACT || a.goalWeight),
+        a.weightLossGoal &&
+          a.currentWeight &&
+          a.heightFeet &&
+          a.highestWeight &&
+          (a.weightLossGoal !== EXACT || a.goalWeight) &&
+          !typedGoalTooHigh(a),
       ),
     render: ({ answers }) => (
       <>
