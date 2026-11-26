@@ -6,7 +6,8 @@ import { SUPPORT_PHONE } from "../lib/siteContact"
 import { trackEvent } from "../lib/track"
 import { PLANS_SHOWN } from "../data/pricingTiers"
 import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, CloseIcon } from "./icons"
-import { EXACT, PLANS, SCREENS, enrollUrlFor, sectionFor } from "./intakeScreens"
+import { EXACT, PLANS, SCREENS, enrollUrlFor, goalLabel, sectionFor } from "./intakeScreens"
+import { goalWeightFor } from "./goalMath"
 import { SET_VALUE_EVENT } from "./Select"
 import { cleanSource } from "../lib/intakeSource"
 import { offerEnrollUrl } from "../data/blackFriday"
@@ -71,6 +72,16 @@ function enforceNoneExclusive(input) {
 // keep their real input sr-only and aria-hidden, so the browser's own report
 // would focus something a screen reader can't describe. Focus their visible
 // trigger and name the field in an alert instead.
+// How a screen enters (index.css). Back always slides from the left. Forward:
+// an encouragement screen plays its own entrance (screen.entrance), the screen
+// after one comes in with a focus-pull, and every other one slides from the right.
+const ENTRANCE_BY_ID = Object.fromEntries(SCREENS.map((screen) => [screen.id, screen.entrance]))
+function entranceFor(screen, direction, fromId) {
+  if (direction === "back") return "animate-view-back"
+  if (screen.entrance) return screen.entrance
+  return ENTRANCE_BY_ID[fromId] ? "animate-after-moment" : "animate-view-forward"
+}
+
 function reportInvalid(invalid, showError) {
   if (invalid.getAttribute("aria-hidden") !== "true") {
     invalid.reportValidity()
@@ -274,8 +285,10 @@ function buildIntakeRecord(form, source) {
       heightFeet: text("heightFeet"),
       heightInches: text("heightInches"),
       currentWeightLb: text("currentWeight"),
-      goalWeightLb: text("goalWeight"),
-      weightLossGoalRange: range("weightLossGoal"),
+      // Typed for "I have a goal weight in mind", else worked out from the
+      // percentage (goalMath.js); the goal is saved as its label.
+      goalWeightLb: String(goalWeightFor(text("currentWeight"), text("weightLossGoal"), text("goalWeight")) ?? ""),
+      weightLossGoalRange: range("weightLossGoal") && goalLabel(range("weightLossGoal")),
       highestAdultWeightLb: text("highestWeight"),
     },
     medicalHistory: {
@@ -511,6 +524,9 @@ export default function PatientIntakeForm() {
       : SCREENS[0].id,
   )
   const [direction, setDirection] = useState("forward")
+  // The screen the patient just left, so the one after an encouragement
+  // screen can enter with its own transition (animate-after-moment).
+  const [fromId, setFromId] = useState(null)
   const [dirty, setDirty] = useState(Boolean(draft))
   const [fieldError, setFieldError] = useState("")
   // The review answer being edited: { screenIds, opener }, or null.
@@ -701,6 +717,7 @@ export default function PatientIntakeForm() {
     setKeyboardPick(false)
     pressedInput.current = null
     setDirection(dir)
+    setFromId(currentId)
     setCurrentId(id)
   }
 
@@ -950,7 +967,7 @@ export default function PatientIntakeForm() {
               // stacking context, so a date or select popup's z-index only
               // counts inside it, and the Back button's (rotated, so layered)
               // arrow painted over an open popup. Raised above the button row.
-              className={`relative z-10 ${direction === "back" ? "animate-view-back" : "animate-view-forward"}`}
+              className={`relative z-10 ${entranceFor(screen, direction, fromId)}`}
             >
               <h2
                 id={`q-${screen.id}`}
@@ -961,7 +978,15 @@ export default function PatientIntakeForm() {
                 {typeof screen.question === "function" ? screen.question(answers) : screen.question}
               </h2>
               {screen.hint && <p className="mt-3 text-ink-950/70">{screen.hint}</p>}
-              <div className="mt-8 space-y-5">{screen.render({ answers, selectedPlan, today })}</div>
+              <div className="mt-8 space-y-5">{screen.render({
+                  answers,
+                  selectedPlan,
+                  today,
+                  active: screen.id === currentId,
+                  step: visible.indexOf(screen),
+                  total: visible.length,
+                })}
+              </div>
             </fieldset>
           ))}
 

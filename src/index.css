@@ -368,6 +368,151 @@ body {
   animation: menu-view-in 280ms var(--ease-out-smooth) both;
 }
 
+/* Intake screens (PatientIntakeForm.jsx, Louie 2026-11-26: smooth, with
+   motion). Each animation runs every time a screen is shown, since a hidden
+   screen restarts its animations. All of it is off with reduced motion
+   (bottom of this file). */
+@keyframes intake-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes intake-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The question rises in first, then the answer cards one after another. */
+[data-screen] > h2 {
+  animation: intake-rise 450ms var(--ease-out-smooth) both;
+}
+[data-screen] > h2 + p {
+  animation: intake-fade 450ms var(--ease-out-smooth) 80ms both;
+}
+.intake-stagger > * {
+  animation: intake-rise 420ms var(--ease-out-smooth) both;
+  animation-delay: calc(110ms + var(--stagger-i, 0) * 45ms);
+}
+.intake-stagger > :nth-child(2) { --stagger-i: 1; }
+.intake-stagger > :nth-child(3) { --stagger-i: 2; }
+.intake-stagger > :nth-child(4) { --stagger-i: 3; }
+.intake-stagger > :nth-child(5) { --stagger-i: 4; }
+.intake-stagger > :nth-child(n + 6) { --stagger-i: 5; }
+
+/* The question after an encouragement screen: a soft focus-pull. */
+@keyframes intake-focus-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+}
+.animate-after-moment {
+  animation: intake-focus-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Intake encouragement screens (intakeScreens.jsx: GoalMoment, TeamMoment,
+   ProgressMoment), each with its own entrance. */
+/* 1. The progress bar's colour stretches down into the goal card, the
+   path draws to the goal, and the marker pops in. */
+@keyframes intake-grow-card {
+  from {
+    transform: translateY(-90px) scale(0.12, 0.02);
+    border-radius: 9px;
+  }
+}
+@keyframes intake-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes intake-pop {
+  from {
+    transform: scale(0);
+  }
+}
+.moment-goal .goal-card-bg {
+  transform-origin: top left;
+  animation: intake-grow-card 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.moment-goal .goal-card-content {
+  animation: intake-fade 400ms ease 550ms both;
+}
+.moment-goal .goal-path {
+  animation: intake-draw 1.3s cubic-bezier(0.4, 0, 0.2, 1) 750ms both;
+}
+.moment-goal .goal-flag {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intake-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) 1.9s both;
+}
+.moment-goal .goal-after {
+  animation: intake-fade 400ms ease 1.2s both;
+}
+/* 2. The team cards are dealt in, each landing with a tilt that settles. */
+@keyframes intake-deal {
+  from {
+    opacity: 0;
+    transform: translate(120px, 260px) rotate(var(--deal-r, -6deg));
+  }
+  70% {
+    opacity: 1;
+  }
+}
+.moment-team .team-card {
+  animation: intake-deal 650ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+.moment-team .team-card:nth-child(1) { --deal-r: -9deg; }
+.moment-team .team-card:nth-child(2) { --deal-r: 7deg; animation-delay: 420ms; }
+.moment-team .team-card:nth-child(3) { --deal-r: -5deg; animation-delay: 590ms; }
+/* 3. A circle opens out from the Continue button below, the ring fills and
+   the finished sections tick. */
+@keyframes intake-iris {
+  from {
+    clip-path: circle(0 at 50% 110%);
+  }
+  to {
+    clip-path: circle(150% at 50% 110%);
+  }
+}
+@keyframes intake-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.moment-progress {
+  animation: intake-iris 750ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.moment-progress .ring-fill {
+  animation: intake-ring 1.2s cubic-bezier(0.4, 0, 0.2, 1) 600ms both;
+}
+.moment-progress .progress-tick {
+  animation: intake-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(900ms + var(--tick-i, 0) * 400ms);
+}
+.animate-fade-in {
+  animation: intake-fade 350ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-screen] > h2,
+  [data-screen] > h2 + p,
+  .intake-stagger > *,
+  .animate-after-moment,
+  .animate-fade-in,
+  .moment-goal .goal-card-bg,
+  .moment-goal .goal-card-content,
+  .moment-goal .goal-path,
+  .moment-goal .goal-flag,
+  .moment-goal .goal-after,
+  .moment-team .team-card,
+  .moment-progress,
+  .moment-progress .ring-fill,
+  .moment-progress .progress-tick {
+    animation: none;
+  }
+}
+
 /* Intake edit dialog (PatientIntakeForm.jsx): opens in answer to a tap, so a
    short rise is fine (the no-movement rule is for hover). The backdrop only
    fades. */
@@ -808,23 +953,6 @@ body {
    analytics range): a short fade and scale from the top edge. It runs each
    time the element appears, so it works for both `hidden` and conditional
    rendering. The Select, date and time pickers do the same with transitions. */
-/* The intake goal card's line draws in once when the checkpoint shows
-   (paths carry pathLength="1"). */
-@keyframes draw-line {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-.animate-draw-line {
-  stroke-dasharray: 1;
-  animation: draw-line 900ms var(--ease-out-smooth) 150ms both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-draw-line {
-    animation: none;
-  }
-}
-
 @keyframes pop-in {
   from {
     opacity: 0;

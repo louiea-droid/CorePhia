@@ -1,10 +1,11 @@
 // This is a data module (SCREENS, PLANS) whose helpers happen to be JSX, not a
 // component module, so fast refresh reloading the page when it changes is fine.
 /* oxlint-disable react/only-export-components */
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { PLANS_SHOWN, PRICES_ANNOUNCED, tiers } from "../data/pricingTiers"
 import { offerIsLive, offerTier } from "../data/blackFriday"
 import DatePicker from "./DatePicker"
+import { GOAL_PERCENTS, goalWeightFor } from "./goalMath"
 import { ArrowRightIcon, CheckCircleIcon, LeafIcon, LockIcon, StethoscopeIcon, TrendingUpIcon } from "./icons"
 import Select, { SET_VALUE_EVENT } from "./Select"
 import { announceChange } from "./announceChange"
@@ -32,77 +33,37 @@ export const PLANS = tiers.map((tier) => tier.name)
 export const enrollUrlFor = (plan) => tiers.find((tier) => tier.name === plan)?.enrollUrl ?? ""
 
 // The four programs, in Dr. Antonious's words (CLAUDE.md, 2026-09-30).
-const FOCUS_OPTIONS = ["Medical care", "Dietitian services", "Comprehensive Exercise Plan", "Follow-ups", "Not sure yet"]
-
-const PREFERRED_TIMES = ["Morning (8am - 12pm)", "Afternoon (12pm - 4pm)", "Evening (4pm - 7pm)"]
-
+// Dr. Antonious, 2026-11-26: only what he needs before the first visit; the
+// rest of the history he takes in the consultation. The same two cancers are
+// asked for the patient and for the family (Louie: both).
 const CONDITIONS = [
-  "Diabetes or prediabetes",
-  "High blood pressure",
-  "High cholesterol",
-  "Heart disease",
-  "Cancer (current or past)",
-  "Thyroid disorder",
-  "Kidney disease",
-  "Fatty liver disease",
-  "PCOS",
-  "Sleep apnea",
-  "Anxiety or depression",
+  "Medullary thyroid cancer",
+  "Multiple endocrine neoplasia type 2 (MEN 2)",
+  "Vision problems",
+  "Gastroparesis",
+  "Chronic pancreatitis",
   "None of the above",
 ]
 
 const FAMILY_HISTORY = [
-  "Cancer",
-  "Diabetes",
-  "Heart disease",
-  "High blood pressure",
-  "Stroke",
-  "Thyroid disorder",
-  "Obesity",
+  "Medullary thyroid cancer",
+  "Multiple endocrine neoplasia type 2 (MEN 2)",
   "None of the above",
 ]
 
-const TOBACCO_STATUS = [
-  "Never used tobacco",
-  "Former smoker",
-  "Current smoker",
-  "Vape / e-cigarettes only",
-  "Other tobacco use",
-]
-
-const ALCOHOL_USE = [
-  "None",
-  "Occasionally (1-2 drinks per week)",
-  "Moderately (3-7 drinks per week)",
-  "Frequently (8 or more drinks per week)",
-]
-
-const WATER_INTAKE = ["Less than 2 glasses a day", "2-4 glasses a day", "5-7 glasses a day", "8 or more glasses a day"]
-
-const EXERCISE_FREQUENCY = ["None right now", "1-2 days per week", "3-4 days per week", "5 or more days per week"]
-
 // Tap first, type only if the patient wants to (Louie, following Hims). The
-// "exact" option reveals a number box instead of advancing the flow.
+// "exact" option reveals a goal-weight box instead of advancing the flow.
 export const EXACT = "exact"
 
+// Percentages (Louie, 2026-11-26), so the form can show the goal weight they
+// work out to (goalMath.js). The record keeps the label, not the value.
+const NOT_SURE_GOAL = "Not sure, I just need to lose weight"
 const WEIGHT_LOSS_GOAL = [
-  "Losing 1-15 lbs",
-  "Losing 16-50 lbs",
-  "Losing 51+ lbs",
-  "Not sure, I just need to lose weight",
+  ...GOAL_PERCENTS.map((percent) => ({ value: `pct-${percent}`, label: `Lose ${percent}% of my weight` })),
   { value: EXACT, label: "I have a goal weight in mind" },
+  NOT_SURE_GOAL,
 ]
-
-const MEALS_PER_DAY = ["1", "2", "3", "4 or more", "It varies"]
-
-const DAILY_CALORIES = [
-  "Under 1,500",
-  "1,500 to 2,000",
-  "2,000 to 2,500",
-  "Over 2,500",
-  "Not sure",
-  { value: EXACT, label: "I'll enter a number" },
-]
+export const goalLabel = (value) => labelFor(WEIGHT_LOSS_GOAL, value)
 
 // Approved wording (spec, "Medication screen wording"). A preference the
 // provider weighs, never a product choice: no names, forms, or prices.
@@ -193,7 +154,7 @@ const labelFor = (options, value) => options.map(toOption).find((option) => opti
 // did I tick" is the question.
 function OptionCards({ type, name, options, required, columns = 1 }) {
   return (
-    <div className={`grid gap-3 ${columns === 2 ? "grid-cols-2" : ""}`}>
+    <div className={`intake-stagger grid gap-3 ${columns === 2 ? "grid-cols-2" : ""}`}>
       {options.map(toOption).map(({ value, label }) => (
         <label
           key={value}
@@ -305,15 +266,18 @@ const usPhone = (value) => {
 const joined = (values) => (values?.length ? values.join(", ") : "")
 const detail = (gate, text) => (gate === "no" ? "None" : text)
 
-// Pounds from the current weight to an exact goal weight (NaN or <= 0 when
-// there is no exact goal below it). Used by the goal readout and checkpoint.
-const lbsToGo = (answers) => Math.round((Number(answers.currentWeight) - Number(answers.goalWeight)) * 10) / 10
-
-function GoalReadout({ answers }) {
-  const toGo = lbsToGo(answers)
+// The goal weight under the weight answers, worked out as the patient types.
+function GoalWeightReadout({ answers }) {
+  const goal = goalWeightFor(answers.currentWeight, answers.weightLossGoal, answers.goalWeight)
   return (
     <p aria-live="polite" className="min-h-6 text-ink-950/70">
-      {answers.goalWeight && toGo > 0 ? `That's ${toGo} lbs to your goal.` : ""}
+      {goal && answers.weightLossGoal !== EXACT ? (
+        <>
+          Your goal weight: <strong className="font-semibold text-ink-950">{goal} lbs</strong>
+        </>
+      ) : (
+        ""
+      )}
     </p>
   )
 }
@@ -329,91 +293,199 @@ function BmiReadout({ answers }) {
   )
 }
 
-// Checkpoint 1's card: the goal the patient gave, big. An exact goal shows
-// the pounds to go, a range shows the range, "Not sure" shows no card. The
-// line is decoration (aria-hidden), not a forecast. Paper text on the brand
-// gradient (dark text fails contrast there).
-function GoalCard({ answers }) {
-  const goal = answers.weightLossGoal
-  const value =
-    goal === EXACT
-      ? lbsToGo(answers) > 0 && `${lbsToGo(answers)} lbs`
-      : WEIGHT_LOSS_GOAL.slice(0, 3).includes(goal) && goal.replace(/^Losing /, "")
-  if (!value) return null
+// Counts from 0 to `to` each time a screen comes into view (`active`), after
+// `delay` ms, in step with that screen's entrance. Shows `to` at once with
+// reduced motion. Only runs in effects, so the prerender never touches window.
+function useCountUp(to, active, delay) {
+  const [shown, setShown] = useState(to)
+  useEffect(() => {
+    if (!active) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let frame
+    let start
+    // Holds at 0 for `delay` ms, then counts up over 1.3 s.
+    const tick = (t) => {
+      start ??= t
+      const k = still ? 1 : Math.min(1, Math.max(0, (t - start - delay) / 1300))
+      setShown(Math.round(to * (1 - (1 - k) ** 3)))
+      if (k < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [to, active, delay])
+  return shown
+}
+
+// Encouragement screens (Dr. Antonious and Louie, 2026-11-26, mockup option A):
+// three screens with something to see or do, each with its own entrance
+// (index.css, "Intake encouragement screens"). Draft wording: Dr. Antonious
+// approves it before real patients. Never praise a health answer.
+
+// 1. After the weight screen: the pounds to go, drawn as a path to the goal.
+// The progress bar's colour grows into the card (moment-goal in index.css).
+function GoalMoment({ answers, active }) {
+  const current = Math.round(Number(answers.currentWeight))
+  const goal = goalWeightFor(answers.currentWeight, answers.weightLossGoal, answers.goalWeight)
+  const toGo = goal ? current - goal : 0
+  const counted = useCountUp(toGo, active && toGo > 0, 750)
+  const [picked, setPicked] = useState(null)
+  if (!goal || toGo <= 0) {
+    return <p className="text-ink-950/70">You don't need a number yet. Your provider can help you set one.</p>
+  }
+  const milestones = [current - Math.round(toGo / 3), current - Math.round((2 * toGo) / 3), goal]
   return (
-    <div className="overflow-hidden rounded-2xl bg-linear-to-br from-brand to-brand-dark px-5 pt-4 pb-2 text-paper-50">
-      <p className="font-serif text-5xl leading-tight">
-        <span className="sr-only">Your goal: </span>
-        {value}
-      </p>
-      <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true" className="mt-1 h-10 w-full">
-        <path
-          d="M0 10 C60 12 90 26 150 30 S250 42 296 42"
-          pathLength="1"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          className="animate-draw-line text-accent"
-        />
-        <circle cx="296" cy="42" r="4" className="fill-accent" />
-      </svg>
-    </div>
+    <>
+      <div className="relative isolate overflow-hidden rounded-2xl px-5 pt-4 pb-3 text-paper-50">
+        <span aria-hidden="true" className="goal-card-bg absolute inset-0 -z-10 rounded-2xl bg-linear-to-br from-brand to-brand-dark" />
+        <div className="goal-card-content">
+          <p className="font-serif text-5xl leading-none tabular-nums">
+            <span className="sr-only">{toGo} lbs to go</span>
+            <span aria-hidden="true">
+              {counted}
+              <span className="ml-1.5 font-sans text-lg font-medium text-paper-100">lbs to go</span>
+            </span>
+          </p>
+          <svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true" className="mt-2 h-24 w-full">
+            <path d="M10 16 C80 20 120 56 160 68 S250 94 286 96" fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-white/25" />
+            <path
+              d="M10 16 C80 20 120 56 160 68 S250 94 286 96"
+              pathLength="1"
+              strokeDasharray="1"
+              fill="none"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              className="goal-path stroke-accent"
+            />
+            <circle cx="286" cy="96" r="7" className="goal-flag fill-accent" />
+          </svg>
+          <p className="flex justify-between text-sm text-paper-100">
+            <span>{current} lbs today</span>
+            <span>{goal} lbs goal</span>
+          </p>
+        </div>
+      </div>
+      <div className="goal-after space-y-3">
+        <div role="group" aria-label="Milestones on the way" className="grid grid-cols-3 gap-2">
+          {milestones.map((weight, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-pressed={picked === index}
+              onClick={() => setPicked(index)}
+              className="cursor-pointer rounded-xl border border-ink-950/10 bg-white px-2 py-2.5 font-medium tabular-nums text-ink-950 transition-colors duration-200 hover:border-ink-950/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark aria-pressed:border-accent-dark aria-pressed:bg-paper-100"
+            >
+              {weight} lbs
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite" className="min-h-6 text-ink-950/70">
+          {picked === null
+            ? "Tap a milestone on the way."
+            : picked === 2
+              ? `${goal} lbs: your goal.`
+              : `${milestones[picked]} lbs: ${current - milestones[picked]} lbs down.`}
+        </p>
+      </div>
+    </>
   )
 }
 
+// 2. Before the health questions: the care team, dealt in like cards.
 const CARE_TEAM = [
-  ["Provider", StethoscopeIcon],
-  ["Dietitian", LeafIcon],
-  ["Exercise plan", TrendingUpIcon],
+  ["Provider", StethoscopeIcon, "Reviews your health and guides your care."],
+  ["Dietitian", LeafIcon, "Builds a meal plan around how you eat."],
+  ["Exercise plan", TrendingUpIcon, "Workouts matched to your level and your goal."],
 ]
 
-function CareTeam() {
+function TeamMoment() {
+  const [met, setMet] = useState([])
   return (
-    <ul aria-label="Your care team" className="flex flex-wrap gap-2">
-      {CARE_TEAM.map(([label, Icon]) => (
-        <li key={label} className="flex items-center gap-2 rounded-full border border-ink-950/10 bg-white py-1.5 pr-4 pl-1.5 font-medium text-ink-950">
-          <span className="grid size-8 place-items-center rounded-full bg-paper-100 text-accent-dark">
-            <Icon className="size-4.5" />
-          </span>
-          {label}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="space-y-2.5">
+        {CARE_TEAM.map(([name, Icon, what]) => {
+          const open = met.includes(name)
+          return (
+            <li key={name} className="team-card">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setMet((list) => (list.includes(name) ? list : [...list, name]))}
+                className="grid w-full cursor-pointer grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl border border-ink-950/10 bg-white px-4 py-3.5 text-left transition-colors duration-200 hover:border-ink-950/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark aria-expanded:border-accent-dark aria-expanded:bg-paper-50"
+              >
+                <span className="grid size-10 place-items-center rounded-xl bg-paper-100 text-accent-dark">
+                  <Icon className="size-5" />
+                </span>
+                <span className="font-semibold text-ink-950">{name}</span>
+                <span className="text-sm font-semibold text-accent-dark">{open ? "Met" : "Tap"}</span>
+                {open && <span className="animate-fade-in col-span-2 col-start-2 text-ink-950/70">{what}</span>}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p aria-live="polite" className="text-ink-950/70">
+        {met.length === CARE_TEAM.length ? "Your team is ready." : `${met.length} of ${CARE_TEAM.length} met`}
+      </p>
+    </>
   )
 }
 
-// Checkpoint 2: how far along the patient is. Fixed, since this screen only
-// ever follows the Lifestyle section.
-const CHECKLIST = [
+// 3. Before the profile: how far along, revealed in a circle from the button.
+const PROGRESS_SECTIONS = [
   ["Your goal", true],
   ["Health", true],
-  ["Lifestyle", true],
-  ["About you and your first visit", false],
+  ["Your profile", false],
+  ["Your plan", false],
 ]
 
-function SectionChecklist() {
+function ProgressMoment({ active, step, total }) {
+  const percent = Math.round(((step + 1) / total) * 100)
+  const counted = useCountUp(percent, active, 600)
   return (
-    <ul className="divide-y divide-ink-950/[0.07] rounded-2xl border border-ink-950/10 bg-white px-4">
-      {CHECKLIST.map(([label, done]) => (
-        <li key={label} className={`flex items-center gap-3 py-3.5 ${done ? "text-ink-950" : "font-medium text-ink-950/70"}`}>
-          {done ? (
-            <CheckCircleIcon className="size-6 shrink-0 text-accent-dark" />
-          ) : (
-            <span aria-hidden="true" className="mx-1 size-4 shrink-0 rounded-full border-2 border-ink-950/30" />
-          )}
-          <span>
-            {label}
-            <span className="sr-only">{done ? ", done" : ", next"}</span>
-          </span>
-          {!done && (
-            <span aria-hidden="true" className="ml-auto rounded-md bg-paper-100 px-2 py-0.5 text-xs font-semibold text-accent-dark">
-              Next
+    <>
+      <div className="grid place-items-center">
+        <svg viewBox="0 0 150 150" aria-hidden="true" className="size-36">
+          <circle cx="75" cy="75" r="60" fill="none" strokeWidth="12" className="stroke-paper-200" />
+          <circle
+            cx="75"
+            cy="75"
+            r="60"
+            fill="none"
+            strokeWidth="12"
+            strokeLinecap="round"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset={1 - percent / 100}
+            className="ring-fill origin-center -rotate-90 stroke-accent-dark"
+            style={{ "--ring-to": 1 - percent / 100 }}
+          />
+          <text x="75" y="86" textAnchor="middle" className="fill-ink-950 font-serif text-[32px]">
+            {counted}%
+          </text>
+        </svg>
+        <span className="sr-only">{percent}% done</span>
+      </div>
+      <ul className="divide-y divide-ink-950/[0.07] rounded-2xl border border-ink-950/10 bg-white px-4">
+        {PROGRESS_SECTIONS.map(([label, done], index) => (
+          <li key={label} className={`flex items-center gap-3 py-3 ${done ? "text-ink-950" : "font-medium text-ink-950/70"}`}>
+            {done ? (
+              <CheckCircleIcon className="progress-tick size-6 shrink-0 text-accent-dark" style={{ "--tick-i": index }} />
+            ) : (
+              <span aria-hidden="true" className="mx-1 size-4 shrink-0 rounded-full border-2 border-ink-950/30" />
+            )}
+            <span>
+              {label}
+              <span className="sr-only">{done ? ", done" : index === 2 ? ", next" : ""}</span>
             </span>
-          )}
-        </li>
-      ))}
-    </ul>
+            {index === 2 && (
+              <span aria-hidden="true" className="ml-auto rounded-md bg-paper-100 px-2 py-0.5 text-xs font-semibold text-accent-dark">
+                Next
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -425,9 +497,10 @@ const REVIEW_SECTIONS = [
     title: "Your goal",
     rows: (a) => [
       ["Current weight", lbs(a.currentWeight), ["goal-weight"]],
-      ["Goal", a.weightLossGoal === EXACT ? lbs(a.goalWeight) : a.weightLossGoal, ["goal-weight"]],
-      ["Height", a.heightFeet ? `${a.heightFeet} ft ${a.heightInches || 0} in` : "", ["height"]],
-      ["Highest adult weight", lbs(a.highestWeight), ["highest-weight"]],
+      ["Goal", goalLabel(a.weightLossGoal), ["goal-weight"]],
+      ["Goal weight", lbs(goalWeightFor(a.currentWeight, a.weightLossGoal, a.goalWeight) ?? ""), ["goal-weight"]],
+      ["Height", a.heightFeet ? `${a.heightFeet} ft ${a.heightInches || 0} in` : "", ["goal-weight"]],
+      ["Highest adult weight", lbs(a.highestWeight), ["goal-weight"]],
       ["Weight loss medication", labelFor(MEDICATION_INTEREST, a.medicationInterest), ["medication-interest"]],
     ],
   },
@@ -435,60 +508,40 @@ const REVIEW_SECTIONS = [
     title: "Health",
     rows: (a) => [
       ["Conditions", joined(a.conditions), ["conditions"]],
-      ["Medications", detail(a.hasMedications, a.medications), ["has-medications", "medications"]],
       ["Allergies", detail(a.hasAllergies, a.allergies), ["has-allergies", "allergies"]],
-      ["Surgeries", detail(a.hasSurgeries, a.surgeries), ["surgeries"]],
-      ["Previous weight loss treatment", detail(a.hasPriorTreatment, a.priorWeightLossTreatment), ["prior-treatment"]],
       ["Family history", joined(a.familyHistory), ["family-history"]],
       ["Family history detail", a.familyHistoryNotes, ["family-history"]],
     ],
   },
   {
-    title: "Lifestyle",
-    rows: (a) => [
-      ["Tobacco", a.tobacco, ["tobacco"]],
-      ["Alcohol", a.alcohol, ["alcohol"]],
-      ["Water", a.waterIntake, ["water"]],
-      ["Exercise", a.exerciseFrequency, ["exercise"]],
-      ["Meals per day", a.mealsPerDay, ["meals"]],
-      ["Daily calories", a.dailyCaloriesRange === EXACT ? a.dailyCalories : a.dailyCaloriesRange, ["calories"]],
-      ["How you eat", a.dietNotes, ["eating"]],
-    ],
-  },
-  {
     title: "About you",
     rows: (a) => [
-      ["Name", [a.firstName, a.lastName].filter(Boolean).join(" "), ["about-you"]],
-      ["Date of birth", usDate(a.dob), ["about-you"]],
-      ["Sex assigned at birth", labelFor(SEX_OPTIONS, a.sexAssigned), ["about-you"]],
-      ["Phone", usPhone(a.phone), ["contact"]],
-      ["Email", a.email, ["contact"]],
-      ["Address", [a.address, a.city, [a.state, a.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), ["contact"]],
+      ["Name", [a.firstName, a.lastName].filter(Boolean).join(" "), ["profile"]],
+      ["Date of birth", usDate(a.dob), ["profile"]],
+      ["Sex assigned at birth", labelFor(SEX_OPTIONS, a.sexAssigned), ["profile"]],
+      ["Phone", usPhone(a.phone), ["profile"]],
+      ["Email", a.email, ["profile"]],
+      ["Address", [a.address, a.city, [a.state, a.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), ["profile"]],
     ],
   },
   {
-    title: "Visit",
-    rows: (a) => [
-      ...(PLANS_SHOWN ? [["Plan", a.plan, ["plan"]]] : []),
-      ["Focus", a.appointmentType, ["visit"]],
-      ["Preferred date", usDate(a.preferredDate), ["visit"]],
-      ["Preferred time", a.preferredTime, ["visit"]],
-      ["Notes", a.notes, ["visit"]],
-    ],
+    title: "Your plan",
+    rows: (a) => (PLANS_SHOWN ? [["Plan", a.plan, ["plan"]]] : []),
   },
 ]
 
 // The progress bar's section name for each screen, from the review's own
 // sections (so a new screen gets one by being added there). The review screen
 // itself is "Review".
-// Checkpoints aren't on the review, so they're listed by hand, each in the
-// section it closes (sections must stay contiguous in SCREENS).
+// Encouragement screens aren't on the review, so they're listed by hand, each
+// in the section it closes (sections must stay contiguous in SCREENS).
 const SECTION_BY_SCREEN = {
   ...Object.fromEntries(
     REVIEW_SECTIONS.flatMap((section) => section.rows({}).flatMap(([, , screens]) => screens.map((id) => [id, section.title]))),
   ),
-  "checkpoint-goal": "Your goal",
-  "checkpoint-health": "Lifestyle",
+  "moment-goal": "Your goal",
+  "moment-team": "Your goal",
+  "moment-progress": "Health",
 }
 export const sectionFor = (screenId) => SECTION_BY_SCREEN[screenId] ?? "Review"
 
@@ -498,52 +551,57 @@ export const sectionFor = (screenId) => SECTION_BY_SCREEN[screenId] ?? "Review"
 function Review({ answers }) {
   return (
     <div className="space-y-4">
-      {REVIEW_SECTIONS.map((section) => (
-        <section key={section.title} className="rounded-xl border border-ink-950/10 bg-white p-5">
-          <h3 className="font-serif text-lg text-ink-950">{section.title}</h3>
-          <dl className="mt-2 divide-y divide-ink-950/[0.07] text-sm">
-            {section.rows(answers).map(([label, value, screens]) => (
-              <div key={label} className="grid gap-x-4 gap-y-0.5 py-2.5 last:pb-0 sm:grid-cols-[11rem_1fr]">
-                <dt className="text-ink-950/70">{label}</dt>
-                <dd className="flex items-start justify-between gap-3">
-                  <span className={`min-w-0 wrap-break-word ${value ? "text-ink-950" : "text-ink-950/45"}`}>
-                    {value || "Not answered"}
-                  </span>
-                  <button
-                    type="button"
-                    data-edit={screens.join(" ")}
-                    className="-my-1 -mr-2 shrink-0 cursor-pointer rounded-full px-2 py-1 font-semibold text-accent-dark underline-offset-4 transition-colors duration-200 ease-out-smooth hover:text-brand-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-dark"
-                  >
-                    Edit<span className="sr-only"> {label.toLowerCase()}</span>
-                  </button>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      {REVIEW_SECTIONS.map((section) => ({ section, rows: section.rows(answers) }))
+        .filter(({ rows }) => rows.length)
+        .map(({ section, rows }) => (
+          <section key={section.title} className="rounded-xl border border-ink-950/10 bg-white p-5">
+            <h3 className="font-serif text-lg text-ink-950">{section.title}</h3>
+            <dl className="mt-2 divide-y divide-ink-950/[0.07] text-sm">
+              {rows.map(([label, value, screens]) => (
+                <div key={label} className="grid gap-x-4 gap-y-0.5 py-2.5 last:pb-0 sm:grid-cols-[11rem_1fr]">
+                  <dt className="text-ink-950/70">{label}</dt>
+                  <dd className="flex items-start justify-between gap-3">
+                    <span className={`min-w-0 wrap-break-word ${value ? "text-ink-950" : "text-ink-950/45"}`}>
+                      {value || "Not answered"}
+                    </span>
+                    <button
+                      type="button"
+                      data-edit={screens.join(" ")}
+                      className="-my-1 -mr-2 shrink-0 cursor-pointer rounded-full px-2 py-1 font-semibold text-accent-dark underline-offset-4 transition-colors duration-200 ease-out-smooth hover:text-brand-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-dark"
+                    >
+                      Edit<span className="sr-only"> {label.toLowerCase()}</span>
+                    </button>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
     </div>
   )
 }
 
 // Order is the flow order. showIf may only read answers from screens before
 // it, so a screen can never hide itself or anything it depends on.
+// `entrance` replaces the usual slide-in when moving forward onto a screen
+// (the encouragement screens' own transitions, index.css).
 export const SCREENS = [
   {
     id: "goal-weight",
     question: "What's your weight loss goal?",
     // Builds up as the patient answers (Louie's idea): the goal, then their
-    // current weight, then Continue once that weight is in. autoFocus fires
+    // current weight and the goal weight it works out to, then height and
+    // highest weight (one screen, Dr. Antonious 2026-11-26). autoFocus fires
     // when each box first appears, so the keyboard follows along.
-    ready: (a) => Boolean(a.weightLossGoal && a.currentWeight),
+    ready: (a) =>
+      Boolean(
+        a.weightLossGoal && a.currentWeight && a.heightFeet && a.highestWeight && (a.weightLossGoal !== EXACT || a.goalWeight),
+      ),
     render: ({ answers }) => (
       <>
         <ChoiceCards name="weightLossGoal" options={WEIGHT_LOSS_GOAL} />
         {answers.weightLossGoal && (
           <>
-            {/* Current, then goal beside it (Louie, 2026-11-18). The goal box
-                takes focus only when it appears after the current weight is
-                in; appearing together, the current weight comes first. */}
             <div className={answers.weightLossGoal === EXACT ? "grid grid-cols-[1fr_auto_1fr] gap-3" : ""}>
               <Field label="Current weight" required>
                 <LbsInput name="currentWeight" autoFocus />
@@ -557,83 +615,51 @@ export const SCREENS = [
                 </>
               )}
             </div>
-            <GoalReadout answers={answers} />
+            <GoalWeightReadout answers={answers} />
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Height, feet" required>
+                <input name="heightFeet" type="number" inputMode="numeric" min="3" max="8" required placeholder="5" className={inputClass} />
+              </Field>
+              <Field label="Inches" required>
+                <input name="heightInches" type="number" inputMode="numeric" min="0" max="11" required placeholder="10" className={inputClass} />
+              </Field>
+            </div>
+            <BmiReadout answers={answers} />
+            <Field label="Highest adult weight" required>
+              <LbsInput name="highestWeight" />
+            </Field>
           </>
         )}
       </>
     ),
   },
   {
-    id: "height",
-    question: "How tall are you?",
-    render: ({ answers }) => (
-      <>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Feet" required>
-            <input name="heightFeet" type="number" inputMode="numeric" min="3" max="8" required placeholder="5" className={inputClass} />
-          </Field>
-          <Field label="Inches" required>
-            <input name="heightInches" type="number" inputMode="numeric" min="0" max="11" required placeholder="10" className={inputClass} />
-          </Field>
-        </div>
-        <BmiReadout answers={answers} />
-      </>
-    ),
-  },
-  {
-    id: "highest-weight",
-    question: "What's the most you've weighed as an adult?",
-    render: () => (
-      <Field label="Highest adult weight" required>
-        <LbsInput name="highestWeight" autoFocus />
-      </Field>
-    ),
+    id: "moment-goal",
+    question: (a) => (a.weightLossGoal === NOT_SURE_GOAL ? "You're in the right place." : "Great goal."),
+    ready: () => true,
+    entrance: "moment-goal",
+    render: ({ answers, active }) => <GoalMoment answers={answers} active={active} />,
   },
   {
     id: "medication-interest",
-    question: "Have you used, or are you interested in, weight loss medication?",
+    question: "Are you interested in weight loss medication?",
     hint: "A provider decides whether it's appropriate for you.",
     autoAdvance: "medicationInterest",
     render: () => <ChoiceCards name="medicationInterest" options={MEDICATION_INTEREST} />,
   },
-  // Checkpoints (meeting 2026-11-20): a short, encouraging pause between
-  // sections, no inputs. Draft copy; Dr. Antonious approves it before real
-  // patients. Never praise a health answer here.
   {
-    id: "checkpoint-goal",
-    question: (a) => (a.weightLossGoal === WEIGHT_LOSS_GOAL[3] ? "You're in the right place." : "Great goal."),
+    id: "moment-team",
+    question: "Three people, one plan.",
+    hint: "Tap to meet your care team.",
     ready: () => true,
-    render: ({ answers }) => (
-      <>
-        <GoalCard answers={answers} />
-        <CareTeam />
-        <p className="text-ink-950/70">Next: a few health questions.</p>
-      </>
-    ),
+    entrance: "moment-team",
+    render: () => <TeamMoment />,
   },
   {
     id: "conditions",
     question: "Do you have any of these conditions?",
     hint: "Select all that apply.",
     render: () => <CheckCards name="conditions" options={CONDITIONS} />,
-  },
-  {
-    id: "has-medications",
-    question: "Do you take any medications right now?",
-    hint: "Include vitamins and supplements.",
-    autoAdvance: "hasMedications",
-    render: () => <ChoiceCards name="hasMedications" options={YES_NO} columns={2} />,
-  },
-  {
-    id: "medications",
-    question: "Which medications do you take?",
-    hint: "Include the dose if you know it.",
-    showIf: (a) => a.hasMedications === "yes",
-    render: () => (
-      <Field label="Medications and doses" required>
-        <textarea name="medications" maxLength={2000} rows={4} required className={inputClass} />
-      </Field>
-    ),
   },
   {
     id: "has-allergies",
@@ -653,34 +679,6 @@ export const SCREENS = [
     ),
   },
   {
-    id: "surgeries",
-    question: "Have you had any surgeries?",
-    render: ({ answers }) => (
-      <>
-        <ChoiceCards name="hasSurgeries" options={YES_NO} columns={2} />
-        {answers.hasSurgeries === "yes" && (
-          <Field label="Which surgeries, and roughly when?" required>
-            <textarea name="surgeries" maxLength={2000} rows={3} required className={inputClass} />
-          </Field>
-        )}
-      </>
-    ),
-  },
-  {
-    id: "prior-treatment",
-    question: "Have you tried a weight loss program, medication, or surgery before?",
-    render: ({ answers }) => (
-      <>
-        <ChoiceCards name="hasPriorTreatment" options={YES_NO} columns={2} />
-        {answers.hasPriorTreatment === "yes" && (
-          <Field label="What you tried, and how it went" required>
-            <textarea name="priorWeightLossTreatment" maxLength={2000} rows={3} required className={inputClass} />
-          </Field>
-        )}
-      </>
-    ),
-  },
-  {
     id: "family-history",
     question: "Do any of these run in your immediate family?",
     hint: "Parents, siblings, or children. Select all that apply.",
@@ -696,82 +694,17 @@ export const SCREENS = [
     ),
   },
   {
-    id: "tobacco",
-    question: "Do you use tobacco or nicotine?",
-    autoAdvance: "tobacco",
-    render: () => <ChoiceCards name="tobacco" options={TOBACCO_STATUS} />,
-  },
-  {
-    id: "alcohol",
-    question: "How much alcohol do you drink?",
-    autoAdvance: "alcohol",
-    render: () => <ChoiceCards name="alcohol" options={ALCOHOL_USE} />,
-  },
-  {
-    id: "water",
-    question: "How much water do you drink a day?",
-    autoAdvance: "waterIntake",
-    render: () => <ChoiceCards name="waterIntake" options={WATER_INTAKE} />,
-  },
-  {
-    id: "exercise",
-    question: "How often do you exercise right now?",
-    autoAdvance: "exerciseFrequency",
-    render: () => <ChoiceCards name="exerciseFrequency" options={EXERCISE_FREQUENCY} />,
-  },
-  {
-    id: "meals",
-    question: "How many meals do you eat on a typical day?",
-    autoAdvance: "mealsPerDay",
-    render: () => <ChoiceCards name="mealsPerDay" options={MEALS_PER_DAY} />,
-  },
-  {
-    id: "calories",
-    question: "About how many calories do you eat a day?",
-    hint: "Your best guess is fine.",
-    autoAdvance: "dailyCaloriesRange",
-    render: ({ answers }) => (
-      <>
-        <ChoiceCards name="dailyCaloriesRange" options={DAILY_CALORIES} />
-        {answers.dailyCaloriesRange === EXACT && (
-          <Field label="Calories per day" required>
-            <input name="dailyCalories" type="number" inputMode="numeric" min="0" max="20000" required className={inputClass} />
-          </Field>
-        )}
-      </>
-    ),
-  },
-  {
-    id: "eating",
-    question: "What does a typical day of eating look like?",
-    hint: "Optional. Your dietitian uses this to build your plan.",
-    optional: true,
-    render: () => (
-      <Field label="A typical day of eating">
-        <textarea
-          name="dietNotes"
-          maxLength={2000}
-          rows={4}
-          placeholder="Snacking habits, dietary restrictions, or anything else we should know"
-          className={inputClass}
-        />
-      </Field>
-    ),
-  },
-  {
-    id: "checkpoint-health",
-    question: "Nice work. The health questions are done.",
+    id: "moment-progress",
+    question: "Great job. Two steps left.",
     ready: () => true,
-    render: () => (
-      <>
-        <SectionChecklist />
-        <p className="text-ink-950/70">Your dietitian uses these answers to shape your plan.</p>
-      </>
-    ),
+    entrance: "moment-progress",
+    render: ({ active, step, total }) => <ProgressMoment active={active} step={step} total={total} />,
   },
   {
-    id: "about-you",
-    question: "A little about you.",
+    // Everything personal on one page, near the end (Dr. Antonious: people
+    // fill it in once they've come this far).
+    id: "profile",
+    question: "Create your personal profile.",
     render: ({ today }) => (
       <div className="grid gap-5 sm:grid-cols-2">
         {/* NOT_BLANK: spaces alone pass `required` but are trimmed to nothing on
@@ -807,14 +740,6 @@ export const SCREENS = [
         <Field label="Sex assigned at birth" required>
           <Select name="sexAssigned" required placeholder="Select one" options={SEX_OPTIONS} ariaLabel="Sex assigned at birth" />
         </Field>
-      </div>
-    ),
-  },
-  {
-    id: "contact",
-    question: "How can we reach you?",
-    render: () => (
-      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Phone number" required>
           <input
             name="phone"
@@ -871,37 +796,6 @@ export const SCREENS = [
           </Field>
         </div>
       </div>
-    ),
-  },
-  {
-    id: "visit",
-    question: "Let's plan your first visit.",
-    render: ({ today }) => (
-      <>
-        <div>
-          <p className={labelClass}>
-            What would you like to focus on first? <span className="text-brand-dark">*</span>
-          </p>
-          <ChoiceCards name="appointmentType" options={FOCUS_OPTIONS} />
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Preferred time" required>
-            <Select
-              name="preferredTime"
-              required
-              placeholder="Select a preferred time"
-              options={PREFERRED_TIMES}
-              ariaLabel="Preferred time"
-            />
-          </Field>
-          <Field label="Preferred date" required>
-            <DatePicker name="preferredDate" required min={today} ariaLabel="Preferred date" />
-          </Field>
-        </div>
-        <Field label="Anything else you'd like to discuss?">
-          <textarea name="notes" maxLength={2000} rows={3} className={inputClass} />
-        </Field>
-      </>
     ),
   },
   {
