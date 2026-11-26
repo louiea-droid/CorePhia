@@ -138,9 +138,7 @@ export default function BlackFridayBanner() {
               <span className="font-serif text-4xl leading-none tabular-nums sm:text-5xl">
                 <sup className="relative top-[0.3em] mr-0.5 align-top text-[0.45em]">$</sup>
                 {shown.toFixed(2)}
-              </span>
-              <span className="ml-1.5 text-sm font-medium text-paper-200">first month</span>
-            </span>
+              </span>            </span>
           </p>
           <p aria-hidden="true" className="mt-1 text-[13px] font-semibold text-accent sm:mt-1.5 sm:text-sm">
             You save ${money(plan.was - plan.now)}.

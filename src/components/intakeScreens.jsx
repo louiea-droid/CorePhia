@@ -253,7 +253,7 @@ function PlanCards({ defaultValue }) {
                   {PRICES_ANNOUNCED ? (
                     <>
                       <span className="font-serif text-3xl">${tier.price}</span>
-                      <span className="text-sm text-ink-950/70">{tier.saveLabel ? " first month" : " a month"}</span>
+                      {!tier.saveLabel && <span className="text-sm text-ink-950/70"> a month</span>}
                       {tier.saveLabel && (
                         <span className="block text-sm font-semibold text-accent-dark">{tier.saveLabel}</span>
                       )}
