@@ -410,6 +410,27 @@ body {
   transform-origin: left;
   animation: bf-strike 0.45s ease-out 0.1s both;
 }
+/* The Black Friday strip above the header (BlackFridayPromo): a soft band of
+   light crosses it every few seconds (Louie, 2026-11-26). Off with reduced motion. */
+@keyframes bf-sweep {
+  0%,
+  35% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+.bf-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(96 165 250 / 0.28), transparent);
+  animation: bf-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
 /* The homepage pill and the Membership banner share one view-transition name,
    so clicking the pill grows it into the banner (BlackFridayPromo). */
 .bf-morph {
@@ -431,6 +452,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bf-strike {
     animation: none;
+  }
+  .bf-strip::after {
+    display: none;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

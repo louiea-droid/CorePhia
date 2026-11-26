@@ -56,10 +56,9 @@ export default function Header() {
             arc and the colour ends on a hard horizontal edge: pb-4 is that
             overlap. Above it, the Black Friday message during the sale, else
             the 12px meant to stay visible. */}
-        <div className="bg-accent-dark pb-4">
-          <BlackFridayPromo />
-          <div className="h-3 not-first:hidden" aria-hidden="true" />
-        </div>
+        <BlackFridayPromo>
+          <div className="h-7 bg-accent-dark" aria-hidden="true" />
+        </BlackFridayPromo>
       </div>
 
       <header

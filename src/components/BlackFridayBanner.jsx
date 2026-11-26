@@ -3,7 +3,6 @@ import { flushSync } from "react-dom"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { MAX_PERCENT, OFFER, SOURCE, offerIsLive } from "../data/blackFriday"
 import { tiers } from "../data/pricingTiers"
-import { ChevronRightIcon } from "./icons"
 
 // Black Friday banner on /membership (Louie, 2026-11-26, mockup option A): pick a
 // plan and its price drops from the regular one to the sale one, with a line
@@ -28,11 +27,15 @@ const DROP_MS = 700
 // transition has finished (animation frames are held back while it plays).
 let arrival = null
 
-export function BlackFridayPromo() {
+// Design: mockup option A (a ticket with the discount) with option C's light
+// sweep (Louie, 2026-11-26; .bf-strip in index.css). `children` is the plain
+// strip Header shows when there's no offer to announce. pb-4 is the part the
+// header's rounded corners overlap, so it takes the strip's colour.
+export function BlackFridayPromo({ children }) {
   const [live] = useState(offerIsLive)
   const navigate = useNavigate()
   const onMembership = useLocation().pathname.replace(/\/$/, "") === "/membership"
-  if (!live || onMembership) return null
+  if (!live || onMembership) return children
 
   const go = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
@@ -45,18 +48,32 @@ export function BlackFridayPromo() {
   }
 
   return (
-    <Link
-      to="/membership"
-      state={{ fromPromo: true }}
-      onClick={go}
-      className="group flex items-center justify-center gap-2 px-4 pt-2 pb-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
-    >
-      <span className="bf-morph flex items-center gap-2">
-        <span className="rounded-full bg-ink-950 px-2.5 py-0.5 text-xs font-semibold text-white">Black Friday</span>
-        <span className="underline-offset-4 group-hover:underline">Up to {MAX_PERCENT}% off your first month</span>
-        <ChevronRightIcon className="size-4 text-white/80" />
-      </span>
-    </Link>
+    <div className="bf-strip relative overflow-hidden bg-linear-to-r from-ink-950 via-ink-900 to-ink-950 pb-4">
+      <Link
+        to="/membership"
+        state={{ fromPromo: true }}
+        onClick={go}
+        className="group relative flex items-center justify-center px-4 py-2.5 text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+      >
+        <span className="bf-morph flex items-center gap-2.5 sm:gap-3.5">
+          {/* The ticket: notches are dots in the strip's colour on each side. */}
+          <span className="relative flex items-baseline gap-1 rounded-md bg-accent px-3 pt-0.5 pb-1 text-ink-950 before:absolute before:top-1/2 before:-left-1.25 before:size-2.5 before:-translate-y-1/2 before:rounded-full before:bg-ink-950 after:absolute after:top-1/2 after:-right-1.25 after:size-2.5 after:-translate-y-1/2 after:rounded-full after:bg-ink-950">
+            <span className="font-serif text-[22px] leading-none font-semibold">{MAX_PERCENT}%</span>
+            <span className="text-[11px] font-semibold">off</span>
+          </span>
+          <span className="text-[13px] leading-tight font-medium sm:text-[15px]">
+            Black Friday<span className="hidden sm:inline">:</span>{" "}
+            <span className="block font-semibold text-accent sm:inline">
+              <span className="hidden sm:inline">up to {MAX_PERCENT}% off your first month</span>
+              <span className="sm:hidden">Your first month</span>
+            </span>
+          </span>
+          <span className="border-b border-current pb-px text-[13px] font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-white sm:text-sm">
+            See plans
+          </span>
+        </span>
+      </Link>
+    </div>
   )
 }
 
