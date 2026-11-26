@@ -140,8 +140,8 @@ export default function About() {
               Every patient, the same standard
             </h2>
             <p className="mt-6 leading-relaxed text-ink-950/70">
-              Before your first visit, you complete a full intake form: your history, your medications and allergies,
-              what you eat and drink in a day, how you move, and what you've already tried. Every patient answers
+              Before your first visit, you complete a short intake form: your goal, a few health questions, your
+              allergies and your family history. Every patient answers
               the same questions, so nothing gets missed and your provider walks into your appointment already
               knowing your story.
             </p>

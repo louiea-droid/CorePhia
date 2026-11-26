@@ -15,7 +15,7 @@ export const faqGroups = [
       },
       {
         q: "How do I get started?",
-        a: "Start with the patient intake form. It asks for your health history, your current medications and allergies, what a normal day of eating and movement looks like for you, and what you have already tried. Once you submit it, a member of our care team reaches out to arrange your first visit, and your provider reviews your answers before you meet.",
+        a: "Start with the patient intake form. It asks about your weight goal, a few health questions, your allergies and family history, and how to reach you. Once you submit it, a member of our care team reaches out to arrange your first visit, and your provider reviews your answers before you meet.",
       },
       {
         q: "Who qualifies for the program?",

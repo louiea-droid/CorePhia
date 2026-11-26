@@ -13,55 +13,16 @@ const LAST_NAMES = [
   "Abernathy", "Voss", "Calloway", "Ibarra", "Petrov", "Nwosu",
 ]
 
-const APPOINTMENT_TYPES = [
-  "Weight loss consultation",
-  "Nutrition consultation",
-  "Exercise program consultation",
-  "General health check",
-  "Follow-up visit",
-  "Other",
-]
+// The intake's lists since 2026-11-26 (components/intakeScreens.jsx).
 const CONDITIONS = [
-  "Diabetes or prediabetes",
-  "High blood pressure",
-  "High cholesterol",
-  "Heart disease",
-  "Cancer (current or past)",
-  "Thyroid disorder",
-  "Kidney disease",
-  "Fatty liver disease",
-  "PCOS",
-  "Sleep apnea",
-  "Anxiety or depression",
+  "Medullary thyroid cancer",
+  "Multiple endocrine neoplasia type 2 (MEN 2)",
+  "Vision problems",
+  "Gastroparesis",
+  "Chronic pancreatitis",
 ]
-const FAMILY_HISTORY = [
-  "Cancer",
-  "Diabetes",
-  "Heart disease",
-  "High blood pressure",
-  "Stroke",
-  "Thyroid disorder",
-  "Obesity",
-]
-const TOBACCO_STATUS = [
-  "Never used tobacco",
-  "Former smoker",
-  "Current smoker",
-  "Vape / e-cigarettes only",
-  "Other tobacco use",
-]
-const ALCOHOL_USE = [
-  "None",
-  "Occasionally (1-2 drinks per week)",
-  "Moderately (3-7 drinks per week)",
-  "Frequently (8 or more drinks per week)",
-]
-const EXERCISE_FREQUENCY = [
-  "None right now",
-  "1-2 days per week",
-  "3-4 days per week",
-  "5 or more days per week",
-]
+const FAMILY_HISTORY = ["Medullary thyroid cancer", "Multiple endocrine neoplasia type 2 (MEN 2)"]
+const GOAL_PERCENTS = [10, 15, 20]
 const STATES = ["FL", "FL", "FL", "FL", "FL", "GA", "GA", "AL", "TX", "NY", "NC", "SC"]
 
 // Seeded so the dashboard shows the same figures on every reload; random data
@@ -84,19 +45,20 @@ function buildSeedRecords(count) {
     // recent so the weekly chart reads as a growing practice rather than a spike.
     const daysAgo = Math.floor(random() ** 1.5 * 70)
     const submittedAt = new Date(Date.now() - daysAgo * 86400000)
-    const conditionCount = Math.floor(random() * 3)
+    const conditionCount = random() > 0.7 ? 1 : 0
     const conditions = []
     while (conditions.length < conditionCount) {
       const condition = pick(CONDITIONS)
       if (!conditions.includes(condition)) conditions.push(condition)
     }
-    const familyCount = Math.floor(random() * 3)
+    const familyCount = random() > 0.85 ? 1 : 0
     const family = []
     while (family.length < familyCount) {
       const item = pick(FAMILY_HISTORY)
       if (!family.includes(item)) family.push(item)
     }
     const currentWeight = 180 + Math.floor(random() * 120)
+    const percent = pick(GOAL_PERCENTS)
     const firstName = pick(FIRST_NAMES)
     const lastName = pick(LAST_NAMES)
 
@@ -117,35 +79,25 @@ function buildSeedRecords(count) {
         heightFeet: String(5 + Math.floor(random() * 2)),
         heightInches: String(Math.floor(random() * 12)),
         currentWeightLb: String(currentWeight),
-        goalWeightLb: String(currentWeight - (25 + Math.floor(random() * 55))),
+        goalWeightLb: String(Math.round(currentWeight * (1 - percent / 100))),
         highestAdultWeightLb: String(currentWeight + Math.floor(random() * 25)),
-        weightLossGoalRange: "",
-        highestAdultWeightRange: "",
+        weightLossGoalRange: `Lose ${percent}% of my weight`,
       },
       medicalHistory: {
         conditions: conditions.length ? conditions : ["None of the above"],
         medications: "",
         allergies: "",
         surgeries: "",
-        priorWeightLossTreatment: random() > 0.6 ? "Yes" : "No",
+        priorWeightLossTreatment: "",
         medicationInterest: pick(["discuss", "unsure", "no"]),
       },
       familyHistory: { conditions: family.length ? family : ["None of the above"], notes: "" },
-      socialHistory: {
-        tobacco: pick(TOBACCO_STATUS),
-        alcohol: pick(ALCOHOL_USE),
-        exerciseFrequency: pick(EXERCISE_FREQUENCY),
-      },
-      nutrition: {
-        waterIntake: "",
-        estimatedDailyCalories: "",
-        estimatedDailyCaloriesRange: pick(["Under 1,500", "1,500 to 2,000", "2,000 to 2,500", "Over 2,500", "Not sure"]),
-        mealsPerDay: pick(["1", "2", "3", "4 or more", "It varies"]),
-        dietNotes: "",
-      },
+      // Questions the intake no longer asks are sent empty (2026-11-26).
+      socialHistory: { tobacco: "", alcohol: "", exerciseFrequency: "" },
+      nutrition: { waterIntake: "", estimatedDailyCalories: "", estimatedDailyCaloriesRange: "", mealsPerDay: "", dietNotes: "" },
       visit: {
-        membershipPlan: "",
-        reason: pick(APPOINTMENT_TYPES),
+        membershipPlan: pick(["Core", "Core", "Core Complete"]),
+        reason: "",
         preferredDate: "",
         preferredTime: "",
         notes: "",

@@ -25,7 +25,7 @@ export const guides = [
         h: "How does medical weight loss start?",
         body: [
           "Weight is tied to many things: sleep, stress, medications you already take, conditions like thyroid problems or diabetes, and what you have tried before. A provider looks at all of it before recommending anything. That is the main difference from a diet plan, which treats everyone the same.",
-          "At CorePhia this first step is the intake. It takes about ten minutes and asks about your goals, your medical and family history, your medications and allergies, and what a normal day of eating and movement looks like for you.",
+          "At CorePhia this first step is the intake. It takes about ten minutes and asks about your goals, a few health questions, your allergies and your family history. Your provider covers the rest of your history at your first visit.",
         ],
       },
       {
@@ -81,7 +81,7 @@ export const guides = [
       {
         h: "Where does a dietitian start?",
         body: [
-          "Your dietitian begins with what a normal day looks like for you: how many meals you eat, what you snack on, what you drink, what you cook, and what you avoid. At CorePhia these answers come from your intake, so the first plan is built on your real habits.",
+          "Your dietitian begins with what a normal day looks like for you: how many meals you eat, what you snack on, what you drink, what you cook, and what you avoid. At CorePhia you go through this with your dietitian, so the first plan is built on your real habits.",
           "From there, the changes are made step by step. A plan that asks you to give up everything at once rarely lasts. One built around foods you already like has a much better chance.",
         ],
       },
@@ -144,7 +144,7 @@ export const guides = [
         h: "How is an exercise plan built?",
         body: [
           [
-            "It starts from your intake: how often you move now, your health history, and any injuries or limits.",
+            "It starts from how often you move now, your health history, and any injuries or limits.",
             "It mixes aerobic activity, like walking or cycling, with strength work you can do at home or at a gym.",
             "It fits your schedule. A plan you can actually follow beats a perfect plan you skip.",
             "It is written down, so you know exactly what to do each week.",
@@ -223,7 +223,7 @@ export const guides = [
       {
         h: "What does the intake ask?",
         body: [
-          "The CorePhia intake is a short series of questions, one per screen, and takes about ten minutes. It covers your goals, your height and weight, your medical and family history, your medications and allergies, and what a normal day of eating and movement looks like.",
+          "The CorePhia intake is a short series of questions, one per screen, and takes about ten minutes. It covers your goal, your height and weight, a few health questions, your allergies and your family history. Your provider covers the rest at your first visit.",
         ],
       },
       {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { calorieBucket, deriveMetrics, goalBucket, medicationInterestLabel } from "../analytics/analytics"
+import { deriveMetrics, goalBucket, medicationInterestLabel } from "../analytics/analytics"
 import { BarList, Card, ColumnChart, Histogram, RankedList, StackedBar, StatTile, TagCloud } from "../ui/charts"
 import { ChevronLeftIcon } from "../ui/icons"
 import PageHeader from "../layout/PageHeader"
@@ -149,51 +149,10 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card title="Reason for the visit">
-              <BarList
-                data={metrics.reasons}
-                total={metrics.total}
-                onSelect={(item) =>
-                  setDrilldown({
-                    title: item.label,
-                    description: "Reason for visit",
-                    match: (record) => record.visit?.reason === item.label,
-                  })
-                }
-              />
-            </Card>
-            <Card title="Current exercise">
-              <BarList
-                data={metrics.exercise}
-                total={metrics.total}
-                onSelect={(item) =>
-                  setDrilldown({
-                    title: item.label,
-                    description: "Current exercise",
-                    match: (record) => record.socialHistory?.exerciseFrequency === item.label,
-                  })
-                }
-              />
-            </Card>
-            <Card title="Tobacco use">
-              <BarList
-                data={metrics.tobacco}
-                total={metrics.total}
-                onSelect={(item) =>
-                  setDrilldown({
-                    title: item.label,
-                    description: "Tobacco use",
-                    match: (record) => record.socialHistory?.tobacco === item.label,
-                  })
-                }
-              />
-            </Card>
-          </div>
-
-          {/* The intake's newer questions: medication interest, meals and
-              calories. Medication interest is a preference the provider
-              weighs, never a request to fill (CLAUDE.md). */}
+          {/* Medication interest is a preference the provider weighs, never a
+              request to fill (CLAUDE.md). The charts for questions the intake
+              no longer asks (visit reason, exercise, tobacco, meals, calories)
+              were removed with them (2026-11-26). */}
           <div className="grid gap-4 lg:grid-cols-3">
             <Card title="Interest in medication" hint="Discussed with the provider">
               <BarList
@@ -209,37 +168,6 @@ export default function Dashboard() {
                 }
               />
             </Card>
-            <Card title="Meals per day">
-              <BarList
-                data={metrics.meals}
-                total={metrics.total}
-                emptyLabel="No answers yet"
-                onSelect={(item) =>
-                  setDrilldown({
-                    title: item.label === "1" ? "1 meal a day" : `${item.label} meals a day`,
-                    description: "Meals per day",
-                    match: (record) => record.nutrition?.mealsPerDay === item.label,
-                  })
-                }
-              />
-            </Card>
-            <Card title="Estimated daily calories" hint="Self-reported">
-              <BarList
-                data={metrics.calories}
-                total={metrics.total}
-                emptyLabel="No answers yet"
-                onSelect={(item) =>
-                  setDrilldown({
-                    title: item.label,
-                    description: "Estimated daily calories",
-                    match: (record) => calorieBucket(record) === item.label,
-                  })
-                }
-              />
-            </Card>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
             <Card title="Conditions applicants reported" hint="Applicants may report more than one">
               <TagCloud
                 data={metrics.conditions}

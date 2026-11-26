@@ -595,21 +595,41 @@ and intake branches, so every route change passes through). **Never paste Google
   stay contiguous in `SCREENS`), no "Need help? Call" line for now (removed, Louie), 16px answer cards, consent text and
   errors, a 44px Back button, and "Send my form" as the last button. Hims has no progress
   bar; this one is on purpose.
-- **Checkpoints and ad source tags** (meeting 2026-11-20, Louie; spec
-  `docs/superpowers/specs/2026-11-20-intake-checkpoints-and-source-design.md`): two screens
-  with no inputs, `checkpoint-goal` (after the medication question: "Great goal." or, for
-  "Not sure", "You're in the right place."; `GoalCard`, a brand-gradient card with the goal
-  in pounds or the range and a line that draws in once, hidden for "Not sure"; `CareTeam`
-  chips; one "Next" line) and `checkpoint-health` (before About you: `SectionChecklist`, done
-  sections ticked, "About you and your first visit" marked Next; one dietitian line). Louie
-  chose mockup B with the checklist and asked for as few words as possible (2026-11-20). `question` may be a function of the answers. They aren't on the review, so
-  their sections are added by hand in `SECTION_BY_SCREEN`. Draft copy: **Dr. Antonious
-  approves it before real patients**; never praise a health answer. Ad links use
+- **The shorter intake (Dr. Antonious's call 2026-11-26, Louie; plan
+  `docs/superpowers/plans/2026-11-26-intake-rework-and-black-friday.md`; not deployed):**
+  9 screens plus 3 encouragement screens: weight (goal as "Lose 10/15/20% of my weight", a
+  typed goal, or "Not sure"; current weight and the goal weight it works out to, from
+  `goalMath.js`, checked by `goalMath.check.js`; height; highest weight) → `moment-goal` →
+  "Are you interested in weight loss medication?" → `moment-team` → conditions (medullary
+  thyroid cancer, MEN 2, vision problems, gastroparesis, chronic pancreatitis) → allergies
+  (+ details) → family history (medullary thyroid cancer, MEN 2) → `moment-progress` →
+  "Create your personal profile." (all personal and contact fields on one page) → plan →
+  review. Removed: tobacco, alcohol, water, exercise, meals, calories, medications,
+  surgeries, past treatment, typical day of eating, the first-visit screen. **The saved
+  record keeps its shape**: removed answers go out as empty strings, so `firestore.rules`,
+  its tests and the Elation mapping are unchanged; `goalWeightLb` is the typed or worked-out
+  goal and `weightLossGoalRange` the chosen label. Applicants shows retired fields only on
+  older applicants that have them (`OldField`); the Dashboard lost the reason, exercise,
+  tobacco, meals and calories charts.
+- **Encouragement screens** (replace the 2026-11-20 checkpoints; Louie chose mockup option
+  A, https://claude.ai/artifact/MqvFuRz1tQ2MGTZuuu3488): `moment-goal` ("Great goal.": pounds
+  to go counting up, a path to the goal, tappable milestones; "You're in the right place."
+  and no card for "Not sure"), `moment-team` ("Three people, one plan.": Provider, Dietitian,
+  Exercise plan cards to tap), `moment-progress` ("Great job. Two steps left.": a ring with
+  the real share of screens done, sections ticked). Each has its own entrance
+  (`screen.entrance`: the bar's colour grows into the goal card; cards dealt in; a circle
+  opening from the button), the next question comes in with a focus-pull
+  (`animate-after-moment`), and on every screen the question rises in and the answer cards
+  follow one by one (`intake-stagger`). All in `index.css` under "Intake screens", off with
+  reduced motion. Moments get `active`, `step` and `total` in `render`. They aren't on the
+  review, so their sections are added by hand in `SECTION_BY_SCREEN`. Draft copy: **Dr.
+  Antonious approves it before real patients**; never praise a health answer.
+- **Ad source tags** (meeting 2026-11-20, Louie; spec
+  `docs/superpowers/specs/2026-11-20-intake-checkpoints-and-source-design.md`). Ad links use
   `/intake?src=ig` (any tag); `cleanSource` (`lib/intakeSource.js`, checked by
   `intakeSource.check.js`) keeps 1 to 40 of `a-z0-9_-`, saved as `visit.source`, allowed
   by `firestore.rules` (optional), shown as "Came from" in Applicants, and named in the
   privacy policy. Only a link straight to `/intake` carries it. Not deployed yet.
-- **Questions removed (Dr. Antonious via Louie, 2026-11-26, not committed):** tobacco, water, meals per day and daily calories are gone from the intake screens, the review and the privacy policy. The record still sends their keys empty so `firestore.rules` needs no change yet; drop the keys from `buildIntakeRecord`, the rules, the rules test and the admin (Applicants, Dashboard charts, `analytics.js`, `seedRecords.js`) once the full list of cuts is settled.
 - **A reload keeps the intake answers** (Louie, 2026-11-18): `readDraft`/`writeDraft` in
   `PatientIntakeForm.jsx` keep them and the current screen in this tab's **sessionStorage**
   (`corephia:intake-draft`), erased on send, on leaving the form (unmount) and when the tab

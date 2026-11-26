@@ -29,43 +29,35 @@ function tallyInOrder(values, order) {
 
 const PLAN_ORDER = ["Core", "Core Complete"]
 
-// The intake's own answer order (components/intakeScreens.jsx). Patients who
-// typed an exact goal weight are bucketed into the same ranges from current
-// minus goal, so the chart covers everyone rather than only the tappers.
-const GOAL_ORDER = ["Losing 1-15 lbs", "Losing 16-50 lbs", "Losing 51+ lbs", "Not sure, I just need to lose weight"]
+// The intake's own answer order (components/intakeScreens.jsx). Since
+// 2026-11-26 the goal is a percentage or a typed goal weight; older
+// applicants keep the pound ranges they picked.
+const TYPED_GOAL = "Typed a goal weight"
+const GOAL_ORDER = [
+  "Lose 10% of my weight",
+  "Lose 15% of my weight",
+  "Lose 20% of my weight",
+  TYPED_GOAL,
+  "Not sure, I just need to lose weight",
+  "Losing 1-15 lbs",
+  "Losing 16-50 lbs",
+  "Losing 51+ lbs",
+]
 const MEDICATION_INTEREST_LABELS = {
   discuss: "Wants to discuss it",
   unsure: "Not sure",
   no: "Lifestyle program only",
 }
 const MEDICATION_ORDER = Object.values(MEDICATION_INTEREST_LABELS)
-const MEALS_ORDER = ["1", "2", "3", "4 or more", "It varies"]
-const CALORIE_ORDER = ["Under 1,500", "1,500 to 2,000", "2,000 to 2,500", "Over 2,500", "Not sure"]
 
 export function goalBucket(record) {
   const range = record.vitals?.weightLossGoalRange
   if (range) return range
   const toLose = Number(record.vitals?.currentWeightLb) - Number(record.vitals?.goalWeightLb)
-  if (!Number.isFinite(toLose) || toLose <= 0) return ""
-  return toLose <= 15 ? GOAL_ORDER[0] : toLose <= 50 ? GOAL_ORDER[1] : GOAL_ORDER[2]
+  return Number.isFinite(toLose) && toLose > 0 ? TYPED_GOAL : ""
 }
 
 export const medicationInterestLabel = (value) => MEDICATION_INTEREST_LABELS[value] ?? ""
-
-// Same idea for calories: a typed number lands in its range.
-export function calorieBucket(record) {
-  const range = record.nutrition?.estimatedDailyCaloriesRange
-  if (range) return range
-  const calories = Number(record.nutrition?.estimatedDailyCalories)
-  if (!Number.isFinite(calories) || calories <= 0) return ""
-  return calories < 1500 ? CALORIE_ORDER[0] : calories < 2000 ? CALORIE_ORDER[1] : calories <= 2500 ? CALORIE_ORDER[2] : CALORIE_ORDER[3]
-}
-const EXERCISE_ORDER = [
-  "None right now",
-  "1-2 days per week",
-  "3-4 days per week",
-  "5 or more days per week",
-]
 
 function countSince(records, days) {
   const cutoff = Date.now() - days * DAY
@@ -159,14 +151,11 @@ export function deriveMetrics(records) {
       records.map((record) => (record.visit?.membershipPlan === "Core+" ? "Core" : record.visit?.membershipPlan)),
       PLAN_ORDER,
     ),
-    reasons: tally(records.map((record) => record.visit?.reason)),
     goals: tallyInOrder(records.map(goalBucket), GOAL_ORDER),
     medicationInterest: tallyInOrder(
       records.map((record) => medicationInterestLabel(record.medicalHistory?.medicationInterest)),
       MEDICATION_ORDER,
     ),
-    meals: tallyInOrder(records.map((record) => record.nutrition?.mealsPerDay), MEALS_ORDER),
-    calories: tallyInOrder(records.map(calorieBucket), CALORIE_ORDER),
     conditions: tally(
       records.flatMap((record) =>
         (record.medicalHistory?.conditions ?? []).filter((item) => item !== "None of the above"),
@@ -177,11 +166,6 @@ export function deriveMetrics(records) {
         (record.familyHistory?.conditions ?? []).filter((item) => item !== "None of the above"),
       ),
     ),
-    exercise: tallyInOrder(
-      records.map((record) => record.socialHistory?.exerciseFrequency),
-      EXERCISE_ORDER,
-    ),
-    tobacco: tally(records.map((record) => record.socialHistory?.tobacco)),
     states: tally(records.map((record) => record.demographics?.address?.state)),
   }
 }

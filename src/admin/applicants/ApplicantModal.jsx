@@ -61,6 +61,13 @@ function Field({ label, value, span }) {
   )
 }
 
+// Questions the intake no longer asks (Dr. Antonious, 2026-11-26): newer forms
+// send them empty, so they show only on older applicants that answered them.
+const hasValue = (value) => (Array.isArray(value) ? value.length > 0 : Boolean(value))
+function OldField(props) {
+  return hasValue(props.value) ? <Field {...props} /> : null
+}
+
 function Consent({ label, granted }) {
   return (
     <div className="flex items-center gap-2 text-sm">
@@ -400,7 +407,9 @@ export default function ApplicantModal({
                   show whichever the patient gave. */}
               <Field
                 label="Goal"
-                value={vitals?.goalWeightLb ? `${vitals.goalWeightLb} lb` : vitals?.weightLossGoalRange}
+                value={
+                  [vitals?.goalWeightLb && `${vitals.goalWeightLb} lb`, vitals?.weightLossGoalRange].filter(Boolean).join(", ")
+                }
               />
               <Field
                 label="Highest adult weight"
@@ -412,14 +421,14 @@ export default function ApplicantModal({
 
             <Section title="Medical history">
               <Field label="Conditions" value={medicalHistory?.conditions} span />
-              <Field label="Medications" value={medicalHistory?.medications} span />
+              <OldField label="Medications" value={medicalHistory?.medications} span />
               <Field label="Allergies" value={medicalHistory?.allergies} />
-              <Field label="Prior weight loss treatment" value={medicalHistory?.priorWeightLossTreatment} />
+              <OldField label="Prior weight loss treatment" value={medicalHistory?.priorWeightLossTreatment} />
               <Field
                 label="Interest in medication"
                 value={medicationInterestLabel(medicalHistory?.medicationInterest)}
               />
-              <Field label="Surgeries" value={medicalHistory?.surgeries} span />
+              <OldField label="Surgeries" value={medicalHistory?.surgeries} span />
             </Section>
 
             <Section title="Family history">
@@ -427,26 +436,28 @@ export default function ApplicantModal({
               <Field label="Notes" value={familyHistory?.notes} span />
             </Section>
 
-            <Section title="Social history & nutrition">
-              <Field label="Tobacco" value={socialHistory?.tobacco} />
-              <Field label="Alcohol" value={socialHistory?.alcohol} />
-              <Field label="Exercise frequency" value={socialHistory?.exerciseFrequency} />
-              <Field label="Water intake" value={nutrition?.waterIntake} />
-              <Field
-                label="Est. daily calories"
-                value={nutrition?.estimatedDailyCalories || nutrition?.estimatedDailyCaloriesRange}
-              />
-              <Field label="Meals per day" value={nutrition?.mealsPerDay} />
-              <Field label="Diet notes" value={nutrition?.dietNotes} span />
-            </Section>
+            {[socialHistory?.tobacco, socialHistory?.alcohol, socialHistory?.exerciseFrequency, nutrition?.waterIntake, nutrition?.estimatedDailyCalories || nutrition?.estimatedDailyCaloriesRange, nutrition?.mealsPerDay, nutrition?.dietNotes].some(hasValue) && (
+              <Section title="Social history & nutrition">
+                <OldField label="Tobacco" value={socialHistory?.tobacco} />
+                <OldField label="Alcohol" value={socialHistory?.alcohol} />
+                <OldField label="Exercise frequency" value={socialHistory?.exerciseFrequency} />
+                <OldField label="Water intake" value={nutrition?.waterIntake} />
+                <OldField
+                  label="Est. daily calories"
+                  value={nutrition?.estimatedDailyCalories || nutrition?.estimatedDailyCaloriesRange}
+                />
+                <OldField label="Meals per day" value={nutrition?.mealsPerDay} />
+                <OldField label="Diet notes" value={nutrition?.dietNotes} span />
+              </Section>
+            )}
 
             <Section title="Visit">
               {visit?.membershipPlan && <Field label="Membership plan" value={visit.membershipPlan === "Core+" ? "Core+ (now Core)" : visit.membershipPlan} />}
-              <Field label="Reason" value={visit?.reason} />
-              <Field label="Preferred date" value={formatDate(visit?.preferredDate)} />
-              <Field label="Preferred time" value={visit?.preferredTime} />
+              <OldField label="Reason" value={visit?.reason} />
+              <OldField label="Preferred date" value={visit?.preferredDate && formatDate(visit.preferredDate)} />
+              <OldField label="Preferred time" value={visit?.preferredTime} />
               {visit?.source && <Field label="Came from" value={visit.source} />}
-              <Field label="Notes" value={visit?.notes} span />
+              <OldField label="Notes" value={visit?.notes} span />
             </Section>
 
             <Section title="Consent">

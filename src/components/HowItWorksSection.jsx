@@ -8,7 +8,7 @@ import Reveal from "./Reveal"
 const STEPS = [
   {
     title: "Tell us about yourself",
-    body: "Start with the intake. It takes about ten minutes, one question at a time, and covers your goals, your health and family history, your medications and allergies, and how you eat and move today.",
+    body: "Start with the intake. It takes about ten minutes, one question at a time, and covers your goal, a few health questions, your allergies and your family history.",
   },
   {
     title: "Your provider reviews it",
