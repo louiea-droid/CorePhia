@@ -30,9 +30,7 @@ export default function PlanCard({ tier, className, tag, children }) {
               <p className="font-serif text-4xl whitespace-nowrap text-ink-950">
                 <span className="align-top text-xl">$</span>
                 {tier.price}
-              </p>
-              <p className="mt-1 text-sm font-medium text-ink-950/60">first month</p>
-            </div>
+              </p>            </div>
             <p className="shrink-0 rounded-2xl bg-accent/12 px-3 py-1.5 text-sm leading-tight font-semibold text-accent-dark">
               Black Friday
               <br />
