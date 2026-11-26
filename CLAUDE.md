@@ -393,22 +393,28 @@ with an "Add your card" button, and the default Welcome receipt links both plans
 card-on-file view in Applicants is not built: plan it first (needs Elation data, Phase B).
 To cancel, call or email us. Cancellation and refund terms
 are still "confirmed in writing at enrollment".
-**Black Friday (2026-11-26, Louie), not committed, not deployed:** on /membership only (the
-separate `/black-friday` page was dropped). Core 15% off ($254.99), Core Complete 25% off
-($261.99), each its own Elation sign-up; all in `data/blackFriday.js` (`OFFER`: percent, the price
-Elation charges, `enrollUrl`). A banner above the plans (`BlackFridayBanner.jsx`, mockup option A: a Core / Core Complete
+**Black Friday (2026-11-26, Louie), committed; Louie deploys it himself from the worktree
+`D:\COREPHIA\corephia-deploy` (branch `deploy/black-friday` = the live code 4929a35 + the sale):** on
+/membership only (the separate `/black-friday` page was dropped). **First month only** (Louie):
+Core 15% off ($254.99), Core Complete 25% off ($261.99), then the regular price; each its own
+Elation sign-up; all in `data/blackFriday.js` (`OFFER`: percent, the price Elation charges,
+`enrollUrl`). A banner above the plans (`BlackFridayBanner.jsx`, mockup option A: a Core / Core Complete
 switch, the price drops from the regular to the sale one with a line drawn through the old
-price (`.bf-strike` in `index.css`), "You keep $… every month", and "Get started with {plan}" →
+price (`.bf-strike` in `index.css`), "You save $…. Then $… a month.", and "Get started" →
 `/intake?plan=…&src=blackfriday`; smaller on phones), a small "Black Friday · Up to 25% off
-membership" pill above the homepage headline linking to /membership (`BlackFridayPromo`, same
+your first month" pill above the homepage headline linking to /membership (`BlackFridayPromo`, same
 file; clicking it is a view transition, the pill grows into the banner via `.bf-morph`, then the
 price drops once; started by hand with `document.startViewTransition` + `flushSync` because
 Link's `viewTransition` prop needs a data router and the app uses `BrowserRouter`), a two-line "Black Friday / 15% off" tag right of the price on the plan cards (`offerPercent`),
 sale prices on the plan cards and the intake's plan step, and every form sent during the sale goes to
 the sale sign-up. No end time shown and no countdown (Louie), but it all switches off by itself at
-`OFFER_ENDS` (Fri 2026-11-27 11:59 PM ET). Also in the worktree `D:\COREPHIA\corephia-bf` (branch
-`black-friday`) for a deploy that leaves out the checkpoint screens. Remove `blackFriday.js` and its
-uses once it's over.
+`OFFER_ENDS` (Fri 2026-11-27 11:59 PM ET). The prerendered pages keep showing the sale until the
+site is rebuilt and redeployed. The sign-up link is decided with the same on/off read as the plan
+step (`offerEnrollUrl(plan, live)`). The live Welcome receipt (a template in Admin > Email
+templates) links the regular sign-ups unless Louie edits it for the sale. Louie says when the sale
+code comes out (plan Task 3); the old `D:\COREPHIA\corephia-bf` worktree is stale.
+**Thank-you (2026-11-26, Louie):** after sending, "Thank you for taking the time." with a drawn
+check; the sign-up page opens after `THANKS_MS` (4.5 s) or at once with "Add your card now".
 
 ## Admin (what is left after Elation)
 
