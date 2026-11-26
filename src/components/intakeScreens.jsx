@@ -95,10 +95,26 @@ const labelClass = "mb-1.5 block text-sm font-medium text-ink-950/80"
 
 // A weight box with "lbs" inside it. The unit is inside the <label>, so it
 // is part of the field's spoken name too.
+// Number boxes accept "e", "+" and "-" (1e3 is a valid number), which no
+// weight or height needs, so those keys are ignored.
+const plainNumberKeys = (event) => {
+  if (["e", "E", "+", "-"].includes(event.key)) event.preventDefault()
+}
+
 function LbsInput(props) {
   return (
     <span className="relative block">
-      <input type="number" inputMode="decimal" step="any" min="50" max="1000" required className={`${inputClass} pr-12 tabular-nums`} {...props} />
+      <input
+        type="number"
+        inputMode="decimal"
+        step="any"
+        min="50"
+        max="1000"
+        required
+        onKeyDown={plainNumberKeys}
+        className={`${inputClass} pr-12 tabular-nums`}
+        {...props}
+      />
       <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-ink-950/50">lbs</span>
     </span>
   )
@@ -188,7 +204,11 @@ function PlanCards({ defaultValue }) {
     <div className="space-y-3">
       {tiers.map((plain) => {
         const tier = offerTier(plain, offerLive)
-        const price = PRICES_ANNOUNCED ? `$${tier.price} a month` : "price coming soon"
+        const price = !PRICES_ANNOUNCED
+          ? "price coming soon"
+          : tier.saveLabel
+            ? `$${tier.price} for the first month, then $${tier.wasPrice} a month`
+            : `$${tier.price} a month`
         return (
           <label
             key={tier.name}
@@ -210,10 +230,11 @@ function PlanCards({ defaultValue }) {
                   {PRICES_ANNOUNCED ? (
                     <>
                       <span className="font-serif text-3xl">${tier.price}</span>
-                      <span className="text-sm text-ink-950/70"> a month</span>
+                      <span className="text-sm text-ink-950/70">{tier.saveLabel ? " first month" : " a month"}</span>
                       {tier.saveLabel && (
-                        <span className="ml-2 text-sm font-semibold whitespace-nowrap text-accent-dark">
-                          {tier.saveLabel}
+                        <span className="block text-sm text-ink-950/70">
+                          Then ${tier.wasPrice} a month.{" "}
+                          <span className="font-semibold text-accent-dark">{tier.saveLabel}</span>
                         </span>
                       )}
                     </>
@@ -331,15 +352,20 @@ function useCountUp(to, active, delay) {
 // 1. After the weight screen: the pounds to go, drawn as a path to the goal.
 // The progress bar's colour grows into the card (moment-goal in index.css).
 function GoalMoment({ answers, active }) {
-  const current = Math.round(Number(answers.currentWeight))
+  // The current weight as typed (212.5 stays 212.5); pounds to go are whole.
+  const current = Number(answers.currentWeight)
   const goal = goalWeightFor(answers.currentWeight, answers.weightLossGoal, answers.goalWeight)
-  const toGo = goal ? current - goal : 0
+  const toGo = goal ? Math.round(current - goal) : 0
   const counted = useCountUp(toGo, active && toGo > 0, 750)
   const [picked, setPicked] = useState(null)
   if (!goal || toGo <= 0) {
     return <p className="text-ink-950/70">You don't need a number yet. Your provider can help you set one.</p>
   }
-  const milestones = [current - Math.round(toGo / 3), current - Math.round((2 * toGo) / 3), goal]
+  // A third and two thirds of the way, then the goal; a small gap gives fewer
+  // stops rather than repeats.
+  const milestones = [...new Set([Math.round(current - toGo / 3), Math.round(current - (2 * toGo) / 3), goal])].filter(
+    (weight) => weight < current,
+  )
   return (
     <>
       <div className="relative isolate overflow-hidden rounded-2xl px-5 pt-4 pb-3 text-paper-50">
@@ -373,12 +399,12 @@ function GoalMoment({ answers, active }) {
       </div>
       <div className="goal-after space-y-3">
         <div role="group" aria-label="Milestones on the way" className="grid grid-cols-3 gap-2">
-          {milestones.map((weight, index) => (
+          {milestones.map((weight) => (
             <button
-              key={index}
+              key={weight}
               type="button"
-              aria-pressed={picked === index}
-              onClick={() => setPicked(index)}
+              aria-pressed={picked === weight}
+              onClick={() => setPicked(weight)}
               className="cursor-pointer rounded-xl border border-ink-950/10 bg-white px-2 py-2.5 font-medium tabular-nums text-ink-950 transition-colors duration-200 hover:border-ink-950/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark aria-pressed:border-accent-dark aria-pressed:bg-paper-100"
             >
               {weight} lbs
@@ -388,9 +414,9 @@ function GoalMoment({ answers, active }) {
         <p aria-live="polite" className="min-h-6 text-ink-950/70">
           {picked === null
             ? "Tap a milestone on the way."
-            : picked === 2
+            : picked === goal
               ? `${goal} lbs: your goal.`
-              : `${milestones[picked]} lbs: ${current - milestones[picked]} lbs down.`}
+              : `${picked} lbs: ${Math.round(current - picked)} lbs down.`}
         </p>
       </div>
     </>
@@ -404,28 +430,43 @@ const CARE_TEAM = [
   ["Exercise plan", TrendingUpIcon, "Workouts matched to your level and your goal."],
 ]
 
+// Each card opens and closes; a card counts as met once it has been opened.
 function TeamMoment() {
   const [met, setMet] = useState([])
+  const [open, setOpen] = useState([])
+  const toggle = (name) => {
+    setOpen((list) => (list.includes(name) ? list.filter((item) => item !== name) : [...list, name]))
+    setMet((list) => (list.includes(name) ? list : [...list, name]))
+  }
   return (
     <>
       <ul className="space-y-2.5">
         {CARE_TEAM.map(([name, Icon, what]) => {
-          const open = met.includes(name)
+          const isOpen = open.includes(name)
+          const id = `team-${name.toLowerCase().replace(/\W+/g, "-")}`
           return (
-            <li key={name} className="team-card">
+            <li
+              key={name}
+              className={`team-card rounded-2xl border bg-white transition-colors duration-200 ${isOpen ? "border-accent-dark" : "border-ink-950/10"}`}
+            >
               <button
                 type="button"
-                aria-expanded={open}
-                onClick={() => setMet((list) => (list.includes(name) ? list : [...list, name]))}
-                className="grid w-full cursor-pointer grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl border border-ink-950/10 bg-white px-4 py-3.5 text-left transition-colors duration-200 hover:border-ink-950/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark aria-expanded:border-accent-dark aria-expanded:bg-paper-50"
+                aria-expanded={isOpen}
+                aria-controls={id}
+                onClick={() => toggle(name)}
+                className="grid w-full cursor-pointer grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 rounded-2xl px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark"
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-paper-100 text-accent-dark">
                   <Icon className="size-5" />
                 </span>
                 <span className="font-semibold text-ink-950">{name}</span>
-                <span className="text-sm font-semibold text-accent-dark">{open ? "Met" : "Tap"}</span>
-                {open && <span className="animate-fade-in col-span-2 col-start-2 text-ink-950/70">{what}</span>}
+                <span className="text-sm font-semibold text-accent-dark">
+                  {met.includes(name) ? "Met" : "Meet"}
+                </span>
               </button>
+              <p id={id} hidden={!isOpen} className="animate-fade-in -mt-1 pr-4 pb-3.5 pl-17 text-ink-950/70">
+                {what}
+              </p>
             </li>
           )
         })}
@@ -441,7 +482,7 @@ function TeamMoment() {
 const PROGRESS_SECTIONS = [
   ["Your goal", true],
   ["Health", true],
-  ["Your profile", false],
+  ["About you", false],
   ["Your plan", false],
 ]
 
@@ -630,10 +671,10 @@ export const SCREENS = [
             <GoalWeightReadout answers={answers} />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Height, feet" required>
-                <input name="heightFeet" type="number" inputMode="numeric" min="3" max="8" required placeholder="5" className={inputClass} />
+                <input name="heightFeet" type="number" inputMode="numeric" onKeyDown={plainNumberKeys} min="3" max="8" required placeholder="5" className={inputClass} />
               </Field>
               <Field label="Inches" required>
-                <input name="heightInches" type="number" inputMode="numeric" min="0" max="11" required placeholder="10" className={inputClass} />
+                <input name="heightInches" type="number" inputMode="numeric" onKeyDown={plainNumberKeys} min="0" max="11" required placeholder="10" className={inputClass} />
               </Field>
             </div>
             <BmiReadout answers={answers} />
@@ -662,7 +703,7 @@ export const SCREENS = [
   {
     id: "moment-team",
     question: "Three people, one plan.",
-    hint: "Tap to meet your care team.",
+    hint: "Meet your care team.",
     ready: () => true,
     entrance: "moment-team",
     render: () => <TeamMoment />,

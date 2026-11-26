@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { SUPPORT_PHONE } from "../lib/siteContact"
 import { trackEvent } from "../lib/track"
 import { PLANS_SHOWN } from "../data/pricingTiers"
-import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, CloseIcon } from "./icons"
+import { ArrowRightIcon, ChevronRightIcon, CloseIcon } from "./icons"
 import { EXACT, PLANS, SCREENS, enrollUrlFor, goalLabel, sectionFor } from "./intakeScreens"
 import { goalWeightFor } from "./goalMath"
 import { SET_VALUE_EVENT } from "./Select"
@@ -54,6 +54,9 @@ const screenState = (fieldset) => ({ any: hasAnswer(fieldset), typed: hasAnswer(
 
 // After this long on "Sending…", say the connection may have dropped.
 const SLOW_SEND_MS = 20000
+
+// How long the thank-you shows before the sign-up page opens.
+const THANKS_MS = 4500
 
 // The form ignores pointer input this soon after a screen appears (see goTo).
 const EARLY_TAP_MS = 400
@@ -602,6 +605,9 @@ export default function PatientIntakeForm() {
     restoreAnswers(formRef.current, draft.answers)
     const timer = setTimeout(() => {
       setAnswered(screenState(formRef.current.querySelector(`[data-screen="${currentId}"]`)))
+      // Re-read from the form, so answers a draft kept from questions the
+      // form no longer asks drop out of the review instead of lingering.
+      setAnswers(readAnswers(formRef.current))
     })
     return () => clearTimeout(timer)
     // Once, on mount.
@@ -627,10 +633,13 @@ export default function PatientIntakeForm() {
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty, status])
 
-  // Saved: on to the plan's sign-up. In an effect, not in handleSubmit, so
-  // the beforeunload warning above is already gone when the page changes.
+  // Saved: the thank-you shows for THANKS_MS (Louie, 2026-11-26), then on to
+  // the plan's sign-up. In an effect, not in handleSubmit, so the
+  // beforeunload warning above is already gone when the page changes.
   useEffect(() => {
-    if (status === "sent" && enrollUrl) window.location.assign(enrollUrl)
+    if (status !== "sent" || !enrollUrl) return
+    const timer = setTimeout(() => window.location.assign(enrollUrl), THANKS_MS)
+    return () => clearTimeout(timer)
   }, [status, enrollUrl])
 
   // On every screen change: back to the top, and focus the new question so a
@@ -847,27 +856,49 @@ export default function PatientIntakeForm() {
         </Helmet>
         <TopBar />
         <main className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-          <div className="flex flex-col items-center rounded-3xl bg-paper-100 p-10 text-center">
-            <CheckCircleIcon className="size-14 text-accent-dark" />
-            <h1 className="mt-5 font-serif text-3xl text-ink-950">Request received</h1>
+          <div className="thanks flex flex-col items-center rounded-3xl bg-paper-100 p-10 text-center">
+            {/* Drawn check (index.css, "Intake thank-you"): the circle pops,
+                then the tick draws. */}
+            <svg viewBox="0 0 64 64" aria-hidden="true" className="size-16">
+              <circle cx="32" cy="32" r="30" className="thanks-circle fill-accent-dark" />
+              <path
+                d="M19 33 28 42 46 23"
+                pathLength="1"
+                strokeDasharray="1"
+                fill="none"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="thanks-tick stroke-white"
+              />
+            </svg>
+            <h1 className="thanks-line mt-5 font-serif text-3xl text-balance text-ink-950">
+              Thank you for taking the time.
+            </h1>
             {enrollUrl ? (
               <>
-                <p role="status" className="mt-3 max-w-md text-ink-950/70">
+                <p role="status" className="thanks-line mt-3 max-w-md text-ink-950/70" style={{ animationDelay: "650ms" }}>
                   Your form is saved. One step left: add your card on our secure sign-up page. You're only charged
-                  once our provider accepts you. Taking you there now.
+                  once our provider accepts you. Taking you there in a moment.
                 </p>
+                <span aria-hidden="true" className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-paper-200">
+                  <span
+                    className="thanks-bar block h-full rounded-full bg-accent-dark"
+                    style={{ animationDuration: `${THANKS_MS}ms` }}
+                  />
+                </span>
                 <a
                   href={enrollUrl}
-                  className="mt-6 rounded-full bg-ink-950 px-6 py-3 text-sm font-semibold text-paper-50 transition-colors duration-200 ease-out-smooth hover:bg-ink-900"
+                  className="mt-5 rounded-full bg-ink-950 px-6 py-3 text-sm font-semibold text-paper-50 transition-colors duration-200 ease-out-smooth hover:bg-ink-900"
                 >
-                  Add your card
+                  Add your card now
                 </a>
               </>
             ) : (
               <>
-                <p className="mt-3 max-w-md text-ink-950/70">
-                  Thanks for filling out your intake form. A member of our care team will reach out within one business
-                  day to confirm your appointment.
+                <p className="thanks-line mt-3 max-w-md text-ink-950/70" style={{ animationDelay: "650ms" }}>
+                  Your form is saved. A member of our care team will reach out within one business day to confirm your
+                  appointment.
                 </p>
                 <Link
                   to="/"

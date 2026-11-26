@@ -494,6 +494,29 @@ body {
 .animate-fade-in {
   animation: intake-fade 350ms ease both;
 }
+/* Intake thank-you (PatientIntakeForm.jsx, after sending): the circle pops,
+   the tick draws, the lines rise in, and a bar fills until the sign-up page
+   opens (its duration is set from THANKS_MS). */
+@keyframes intake-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.thanks .thanks-circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intake-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.thanks .thanks-tick {
+  animation: intake-draw 450ms ease-out 300ms both;
+}
+.thanks .thanks-line {
+  animation: intake-rise 500ms var(--ease-out-smooth) 450ms both;
+}
+.thanks .thanks-bar {
+  transform-origin: left;
+  animation: intake-bar linear both;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-screen] > h2,
   [data-screen] > h2 + p,
@@ -508,7 +531,10 @@ body {
   .moment-team .team-card,
   .moment-progress,
   .moment-progress .ring-fill,
-  .moment-progress .progress-tick {
+  .moment-progress .progress-tick,
+  .thanks .thanks-circle,
+  .thanks .thanks-tick,
+  .thanks .thanks-line {
     animation: none;
   }
 }

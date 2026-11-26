@@ -50,7 +50,7 @@ export function BlackFridayPromo({ className = "" }) {
       className={`bf-morph inline-flex items-center gap-2 rounded-full bg-ink-950 py-1 pr-2.5 pl-1 text-sm font-medium text-white transition-colors duration-200 hover:bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark ${className}`}
     >
       <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-ink-950">Black Friday</span>
-      Up to {MAX_PERCENT}% off membership
+      Up to {MAX_PERCENT}% off your first month
       <ChevronRightIcon className="size-4 text-paper-200" />
     </Link>
   )
@@ -61,6 +61,7 @@ export default function BlackFridayBanner() {
   const [plan, setPlan] = useState(PLANS.at(-1))
   const [shown, setShown] = useState(plan.now)
   const frame = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   const pick = (next) => {
     setPlan(next)
@@ -102,7 +103,7 @@ export default function BlackFridayBanner() {
           <span className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-ink-950 sm:px-3 sm:py-1 sm:text-sm">
             Black Friday
           </span>
-          <h2 className="mt-2 font-serif text-xl text-balance sm:mt-2.5 sm:text-2xl">Up to {MAX_PERCENT}% off your membership</h2>
+          <h2 className="mt-2 font-serif text-xl text-balance sm:mt-2.5 sm:text-2xl">Up to {MAX_PERCENT}% off your first month</h2>
         </div>
 
         <div>
@@ -120,8 +121,9 @@ export default function BlackFridayBanner() {
             ))}
           </div>
           <p className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-3 sm:gap-x-3.5">
-            <span className="sr-only">
-              {plan.name}: was ${plan.was}, now ${money(plan.now)} a month.
+            {/* Announced when the plan switch changes the price. */}
+            <span className="sr-only" aria-live="polite">
+              {plan.name}: ${money(plan.now)} for your first month instead of ${plan.was}, then ${plan.was} a month.
             </span>
             <span aria-hidden="true" className="relative font-serif text-xl text-paper-200/70 sm:text-2xl">
               ${plan.was}
@@ -133,17 +135,19 @@ export default function BlackFridayBanner() {
                 <sup className="relative top-[0.3em] mr-0.5 align-top text-[0.45em]">$</sup>
                 {shown.toFixed(2)}
               </span>
-              <span className="ml-1.5 text-sm font-medium text-paper-200">a month</span>
+              <span className="ml-1.5 text-sm font-medium text-paper-200">first month</span>
             </span>
           </p>
-          <p className="mt-1 text-[13px] font-semibold text-accent sm:mt-1.5 sm:text-sm">You keep ${money(plan.was - plan.now)} every month</p>
+          <p aria-hidden="true" className="mt-1 text-[13px] font-semibold text-accent sm:mt-1.5 sm:text-sm">
+            You save ${money(plan.was - plan.now)}. Then ${plan.was} a month.
+          </p>
         </div>
 
         <Link
           to={`/intake?plan=${encodeURIComponent(plan.name)}&src=${SOURCE}`}
           className="justify-self-start rounded-full bg-white px-5 py-2.5 text-sm font-semibold whitespace-nowrap sm:px-6 sm:py-3.5 sm:text-base lg:justify-self-end text-ink-950 transition-colors hover:bg-paper-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Get started with {plan.name}
+          Get started
         </Link>
       </div>
     </aside>
