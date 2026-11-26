@@ -9,7 +9,7 @@ import {
   PhoneIcon,
   XIcon,
 } from "./icons"
-import { LOCATION, LOCATION_MAP_URL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "../lib/siteContact"
+import { LOCATION, LOCATION_MAP_URL, REVIEW_URL, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "../lib/siteContact"
 
 const contactDetails = [
   { icon: MailIcon, text: "care@corephia.com", href: "mailto:care@corephia.com" },
@@ -49,6 +49,7 @@ const columns = [
     title: "Patients",
     links: [
       { label: "FAQs", to: "/faq" },
+      ...(REVIEW_URL ? [{ label: "Leave us a review", href: REVIEW_URL }] : []),
       { label: "Privacy policy", to: "/privacy" },
       { label: "Terms of service", to: "/terms" },
       { label: "Notice of privacy practices", to: "/privacy-practices" },
@@ -114,6 +115,7 @@ export default function Footer() {
                       ) : (
                         <a
                           href={href}
+                          {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                           className="inline-block py-3 sm:py-0 transition-colors duration-200 ease-out-smooth hover:text-paper-100"
                         >
                           {label}

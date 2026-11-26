@@ -11,4 +11,8 @@ export const LOCATION = "Tampa, Florida"
 // Empty hides the header and menu link until it is known.
 export const PATIENT_PORTAL_URL = ""
 
+// The Google review link ("Ask for reviews" in the Business Profile, a g.page/r/... address).
+// Empty hides "Leave us a review" in the footer until the profile is back.
+export const REVIEW_URL = ""
+
 export const LOCATION_MAP_URL = "https://www.google.com/maps/search/?api=1&query=Tampa,+Florida"

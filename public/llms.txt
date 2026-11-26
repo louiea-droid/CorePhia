@@ -4,12 +4,13 @@
 
 ## Key facts
 
-- Location: Tampa, Florida. Patients must be located in Florida, where the provider is licensed.
+- Location: based in Tampa, Florida, and open to patients anywhere in Florida. Patients must be located in Florida, where the provider is licensed. Services are not available outside Florida.
 - Legal name: CorePhia Health PLLC.
 - Who can join: adults 18 or older.
 - Cost: monthly membership, cash pay. Core is $299 a month, Core Complete is $349 a month.
 - Insurance: not accepted.
 - Payment: the patient chooses a plan at the end of the intake form and adds a card on a secure sign-up page. The card is charged only once the provider accepts the patient and the practice activates the membership; it is then billed monthly and renews automatically. To cancel, the patient calls or emails CorePhia.
+- Visits: online (video) or in person, whichever the patient prefers. The patient must be in Florida during each visit.
 - Getting started: an online intake that takes about ten minutes, then a review by a licensed provider.
 - Medication: prescribed only when a licensed provider decides it is clinically appropriate. Many patients follow the program without it.
 
@@ -30,6 +31,12 @@
 - [What happens at a weight loss follow-up](https://corephia.com/guides/what-happens-at-a-weight-loss-follow-up)
 - [Medical weight loss in Tampa, Florida](https://corephia.com/guides/medical-weight-loss-tampa-florida)
 - [Why weight loss slows down, and what to do about it](https://corephia.com/guides/why-weight-loss-slows-down)
+- [How much does medical weight loss cost in Florida?](https://corephia.com/guides/medical-weight-loss-cost-florida)
+- [Can you see a weight loss doctor online in Florida?](https://corephia.com/guides/online-weight-loss-doctor-florida)
+- [Why is it harder to lose weight after menopause?](https://corephia.com/guides/weight-loss-after-menopause)
+- [How do you keep weight off after losing it?](https://corephia.com/guides/how-to-keep-weight-off)
+- [Do you need lab tests before starting a weight loss program?](https://corephia.com/guides/lab-tests-for-weight-loss)
+- [What is the difference between a dietitian and a nutritionist?](https://corephia.com/guides/dietitian-vs-nutritionist)
 
 ## About
 
@@ -37,3 +44,7 @@
 - [About CorePhia](https://corephia.com/about)
 - [FAQ](https://corephia.com/faq)
 - [Contact](https://corephia.com/contact): +1 (866) 849-2673, care@corephia.com
+
+## Full text
+
+- [llms-full.txt](https://corephia.com/llms-full.txt): every FAQ answer, program page and guide on the site as plain text.

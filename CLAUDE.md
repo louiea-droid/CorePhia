@@ -72,7 +72,9 @@ first; checked live: care@ on Contact, PLLC in Terms and JSON-LD, the FAQ paymen
 step and Elation links in the bundles, HSTS and X-Frame-Options). Only `notifyNewIntake` is
 live (the other 7 were already gone). **2026-11-18: hosting only from branch
 `hotfix/continue-button` (e795d55 = 657f9ee + the smaller phone Continue button); nothing
-else from `elation-emr` is live.** `main` is behind the live site until `elation-emr` is
+else from `elation-emr` is live.** **Checked 2026-11-25 against the live bundles:** the email
+templates, Admit/Decline emails, the intake improvements and "1:1 exercise plans" are now live;
+the promo pricing (`wasPrice`, "Save $50") and the checkpoints and `?src=` tags are not. `main` is behind the live site until `elation-emr` is
 merged. Phase A cleanup (2026-11-16): the Stripe secrets are destroyed and the retired
 collections were already empty. Left for Louie: delete the Stripe webhook in the Stripe
 dashboard. The CLI checks every `defineSecret` in the codebase on any functions deploy.
@@ -195,7 +197,24 @@ staff, activity, help; charts, calendar, to-do and the patient portal were retir
 - **SEO (2026-10-13):** `index.html` has one JSON-LD `@graph` (`WebSite` + `MedicalBusiness` with
   logo, image, phone and a Tampa, FL address, `@id` `https://corephia.com/#business`). Program
   pages add `Service` (provider = that `@id`) and `BreadcrumbList` next to their FAQPage.
-  `public/llms.txt` summarizes the site for AI crawlers. Sitemap `lastmod` is 2026-10-13. `www` 301s to
+  `public/llms.txt` summarizes the site for AI crawlers.
+  **AEO/GEO pass (2026-11-26, committed on `elation-emr`, not deployed):** the business entry gained email, `contactPoint`,
+  `priceRange`, payment and `knowsAbout`, and says "anywhere in Florida" (services are Florida
+  only, Louie); About has `AboutPage`; guides carry `headline`, `datePublished` (`published` in
+  `guides.js`) and `dateModified`. The build writes `dist/llms-full.txt` (FAQ from
+  `data/faq.js`, programs, guides) so it can't drift. A 9th guide, "How much does medical weight
+  loss cost in Florida?", with its own `reviewedOn` (approved by Louie the same day; prices
+  written out, change them with `pricingTiers.js` and `llms.txt`). **IndexNow:** after each
+  deploy run `npm run indexnow` (key file `public/cbd944e4259a445391cbfdfbf5a95a6a.txt`).
+  **Same day, second pass:** visits are **online and in person** (Louie); 5 more guides
+  (online visits, menopause, keeping weight off, lab tests, dietitian vs nutritionist) with
+  `reviewed: false` until Dr. Antonious reads them; guides may carry `sources` (shown as a
+  Sources list and JSON-LD `citation`; only official pages checked to load); `QuickAnswers`
+  puts four `/faq` answers on the homepage and four cost answers on Membership (picked by
+  question text, no FAQPage markup there since Google wants repeated FAQs marked once);
+  `REVIEW_URL` in `siteContact.js` shows "Leave us a review" in the footer once set. The
+  off-site plan (listings, reviews, naming the physician, press, measuring) is
+  `docs/seo-aeo-plan.md`. Sitemap `lastmod` is 2026-10-13. `www` 301s to
   `corephia.com` (seen 2026-11-10). Left for the console: submit the
   sitemap in Google Search Console. Not yet: `sameAs` (no real social links). `areaServed` is
   Florida (`index.html` and `ProgramPage.jsx`).
@@ -376,6 +395,13 @@ with an "Add your card" button, and the default Welcome receipt links both plans
 card-on-file view in Applicants is not built: plan it first (needs Elation data, Phase B).
 To cancel, call or email us. Cancellation and refund terms
 are still "confirmed in writing at enrollment".
+**Black Friday (2026-11-26, Louie, mockup option A), parked on branch `black-friday` (248d0e6,
+not merged, not deployed; mockups in `docs/mockups/black-friday/` there):** `/black-friday` (`pages/BlackFriday.jsx`),
+25% off both plans for 24 hours, ending Fri 2026-11-27 11:59 PM ET (`OFFER_ENDS`); after that it
+says the offer has ended and links to /membership. `noindex`, not in the sitemap, prerendered and on
+the GA allowlist. "Get started" goes to `/intake?plan=…&src=blackfriday`. The discount itself must be
+set up in Elation billing (the intake's plan step and `enrollUrl` still show full price). No
+countdown timer. Remove the route, prerender entry and GA entry once it's over.
 
 ## Admin (what is left after Elation)
 

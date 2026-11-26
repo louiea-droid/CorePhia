@@ -51,6 +51,16 @@ const studies = [
   },
 ]
 
+// Tells answer engines this page describes the business entry in index.html.
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  url: "https://corephia.com/about",
+  name: "About CorePhia",
+  isPartOf: { "@id": "https://corephia.com/#website" },
+  mainEntity: { "@id": "https://corephia.com/#business" },
+}
+
 export default function About() {
   return (
     <>
@@ -61,6 +71,7 @@ export default function About() {
           content="CorePhia is a physician-built weight loss program in Tampa, led by a board-certified internal medicine physician. See how we care for you."
         />
         <link rel="canonical" href="https://corephia.com/about" />
+        <script type="application/ld+json">{JSON.stringify(aboutSchema)}</script>
       </Helmet>
 
       <section aria-labelledby="about-heading" className="mx-auto max-w-4xl px-4 pt-16 pb-12 sm:px-6">

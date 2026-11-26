@@ -6,12 +6,13 @@
 // "Medically reviewed", see components/ReviewedLine.jsx). A guide written after
 // the last review carries `reviewed: false`, which hides that line and the
 // lastReviewed date until the provider has read it; then remove the flag and
-// move LAST_REVIEWED.
+// move LAST_REVIEWED, or give that guide its own `reviewedOn` date.
 //
 // A string in `body` is a paragraph, an array is a bullet list.
 export const guides = [
   {
     slug: "how-medical-weight-loss-works",
+    published: "2026-10-13",
     program: "medical-care",
     name: "How medical weight loss works",
     title: "How Medical Weight Loss Works | CorePhia, Tampa",
@@ -62,6 +63,7 @@ export const guides = [
   },
   {
     slug: "what-a-dietitian-does",
+    published: "2026-10-13",
     program: "dietitian-services",
     name: "What a dietitian does in a weight loss program",
     title: "What a Dietitian Does in a Weight Loss Program | CorePhia",
@@ -111,7 +113,14 @@ export const guides = [
   },
   {
     slug: "exercise-for-weight-loss",
+    published: "2026-10-13",
     program: "exercise-plan",
+    sources: [
+      {
+        name: "Physical Activity Guidelines for Americans",
+        url: "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines",
+      },
+    ],
     name: "Exercise for weight loss",
     title: "Exercise for Weight Loss: How a Plan Is Built | CorePhia",
     description:
@@ -158,6 +167,7 @@ export const guides = [
   },
   {
     slug: "choosing-a-weight-loss-program-in-florida",
+    published: "2026-10-15",
     program: "medical-care",
     name: "How to choose a weight loss program in Florida",
     title: "How to Choose a Weight Loss Program in Florida | CorePhia",
@@ -201,6 +211,7 @@ export const guides = [
   },
   {
     slug: "what-to-expect-weight-loss-intake",
+    published: "2026-10-15",
     program: "medical-care",
     name: "What to expect when you start a weight loss program",
     title: "What to Expect When You Start a Weight Loss Program | CorePhia",
@@ -248,6 +259,7 @@ export const guides = [
   },
   {
     slug: "what-happens-at-a-weight-loss-follow-up",
+    published: "2026-10-15",
     program: "follow-ups",
     name: "What happens at a weight loss follow-up",
     title: "What Happens at a Weight Loss Follow-Up | CorePhia",
@@ -295,6 +307,7 @@ export const guides = [
   },
   {
     slug: "medical-weight-loss-tampa-florida",
+    published: "2026-10-15",
     program: "medical-care",
     name: "Medical weight loss in Tampa, Florida",
     title: "Medical Weight Loss in Tampa, Florida | CorePhia",
@@ -331,6 +344,7 @@ export const guides = [
   },
   {
     slug: "why-weight-loss-slows-down",
+    published: "2026-10-15",
     program: "follow-ups",
     name: "Why weight loss slows down, and what to do about it",
     title: "Why Weight Loss Slows Down and What to Do | CorePhia",
@@ -375,6 +389,324 @@ export const guides = [
           "If your weight has not moved for several weeks while you are following the plan, bring it to your care team. In your patient portal you can message them between visits, and your plan can be adjusted at your next follow-up. If you feel unwell or have a new symptom, contact your provider instead of waiting. In an emergency, call 911.",
         ],
       },
+    ],
+  },
+  {
+    // Prices are written out here (this file is read by the build script, which
+    // can't load pricingTiers.js). Change them with pricingTiers.js and llms.txt.
+    slug: "medical-weight-loss-cost-florida",
+    published: "2026-11-26",
+    // Approved on its own day (Louie, 2026-11-26), after the 2026-11-16 review of the rest.
+    reviewedOn: "2026-11-26",
+    program: "medical-care",
+    name: "How much does medical weight loss cost in Florida?",
+    title: "Medical Weight Loss Cost in Florida | CorePhia",
+    description:
+      "What CorePhia costs: $299 or $349 a month, cash pay, no insurance. What each plan includes, when you are charged, and who can join in Florida.",
+    intro:
+      "CorePhia is a monthly membership. Core is $299 a month and Core Complete is $349 a month. It is cash pay, so there is no insurance to bill, and you are not charged anything until our provider has reviewed your form and accepted you.",
+    sections: [
+      {
+        h: "How much does CorePhia cost?",
+        body: [
+          "There are two plans, both billed monthly:",
+          [
+            "Core, $299 a month: a physician consultation and medical evaluation, personalized nutrition guidance, workout and lifestyle recommendations, and a monthly progress review with your provider.",
+            "Core Complete, $349 a month: everything in Core, plus a custom meal plan recommendation, 1:1 exercise plans with specialist check-ins, advanced lab testing twice a year, and extra provider visits between your monthly reviews.",
+          ],
+          "The membership page lists everything each plan includes.",
+        ],
+      },
+      {
+        h: "Which plan should you choose?",
+        body: [
+          "Core covers the whole program: medical care, nutrition, exercise and monthly follow-ups. Core Complete is for people who want more hands-on time with their provider, dietitian and trainer, and lab testing built in. You pick a plan at the end of the intake form.",
+        ],
+      },
+      {
+        h: "Does insurance cover it?",
+        body: [
+          "No. CorePhia does not accept insurance. Because it is cash pay, there are no prior approvals or claims between you and your care.",
+        ],
+      },
+      {
+        h: "Is medication included in the price?",
+        body: [
+          "What you pay for is the program. Medication is one part of that program, and it is prescribed only if a licensed provider decides it is right for you. Membership does not include or guarantee a prescription, and many patients follow the program without one.",
+        ],
+      },
+      {
+        h: "When are you charged?",
+        body: [
+          "After you send the intake form, you add a card on a secure sign-up page. The card is not charged then. Billing starts only once our provider accepts you and we activate your membership. If you are not accepted, you are never charged.",
+          "After that, the membership renews each month until you cancel. To cancel, call or email us. The cancellation and refund terms are confirmed in writing when you enroll.",
+        ],
+      },
+      {
+        h: "Who can join?",
+        body: [
+          "Adults 18 or older who are located in Florida. Our provider is licensed in Florida, so you need to be in the state at each visit. You do not need to live in Tampa.",
+        ],
+      },
+    ],
+  },
+  {
+    // New guides from 2026-11-26 (AEO pass). reviewed: false until Dr. Antonious
+    // has read them; then drop the flag and give each a reviewedOn date.
+    slug: "online-weight-loss-doctor-florida",
+    published: "2026-11-26",
+    reviewed: false,
+    program: "medical-care",
+    name: "Can you see a weight loss doctor online in Florida?",
+    title: "Online Weight Loss Doctor in Florida | CorePhia",
+    description:
+      "How online weight loss visits work in Florida, who can use them, and when an in-person visit makes more sense. CorePhia offers both.",
+    intro:
+      "Yes. In Florida a licensed provider can care for you over video, as long as you are in Florida at the time of the visit. CorePhia offers visits online and in person, so you can choose what fits your week.",
+    sections: [
+      {
+        h: "How does an online weight loss visit work?",
+        body: [
+          "It works much like an office visit. You fill out the intake form first, so your provider has read your history before you meet. Then you talk over video about your goals, your health and what you have tried before, and you leave with a plan. Follow-ups can happen the same way.",
+        ],
+      },
+      {
+        h: "Is online care allowed in Florida?",
+        body: [
+          "Yes. Florida law lets licensed health care providers treat patients through telehealth, and it holds that care to the same standard as an in-person visit. The patient has to be located in Florida during the visit. That is why CorePhia can only see patients who are in the state.",
+        ],
+      },
+      {
+        h: "When is an in-person visit better?",
+        body: [
+          "Some people simply prefer to meet face to face, especially for a first visit. An in-person visit can also make sense when your provider wants to examine you. You do not have to pick one for good: many patients mix the two.",
+        ],
+      },
+      {
+        h: "What do you need for an online visit?",
+        body: [
+          [
+            "A phone, tablet or computer with a camera.",
+            "A quiet, private spot with a steady internet connection.",
+            "A list of the medications and supplements you take.",
+            "Your own scale at home, if you have one, so you can track your weight between visits.",
+          ],
+        ],
+      },
+      {
+        h: "Who can use it?",
+        body: [
+          "Adults 18 or older who are located in Florida. You do not need to live near Tampa to join CorePhia, and the program is the same whether your visits are online or in person.",
+        ],
+      },
+    ],
+    sources: [
+      {
+        name: "Florida Statutes, section 456.47: Use of telehealth to provide services",
+        url: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0456/Sections/0456.47.html",
+      },
+    ],
+  },
+  {
+    slug: "weight-loss-after-menopause",
+    published: "2026-11-26",
+    reviewed: false,
+    program: "medical-care",
+    name: "Why is it harder to lose weight after menopause?",
+    title: "Weight Loss After Menopause | CorePhia, Florida",
+    description:
+      "Why weight often shifts around menopause, what helps, and why strength training and sleep matter more than eating less.",
+    intro:
+      "Many women find that the habits that used to keep their weight steady stop working around menopause. That is common, and it is not a lack of willpower. Your body is changing, so the plan has to change with it.",
+    sections: [
+      {
+        h: "What changes around menopause?",
+        body: [
+          "Hormone levels shift, and many women notice weight moving toward the middle of the body. Muscle tends to decline with age, and muscle is a big part of how many calories you burn. Hot flashes and night sweats can also break up sleep, and short sleep makes hunger harder to manage.",
+        ],
+      },
+      {
+        h: "Does eating less still work?",
+        body: [
+          "Cutting food hard often backfires. It is hard to keep up for long, and it can leave you hungry and tired. A better aim is meals with enough protein and fiber that you can keep eating for months, built around the food you already like.",
+        ],
+      },
+      {
+        h: "Why does strength training matter so much?",
+        body: [
+          "Strength training helps you keep and build muscle, which supports your metabolism and your bones. The U.S. Physical Activity Guidelines recommend muscle-strengthening activity on at least two days a week for adults. If you are new to it, start light and build up slowly.",
+        ],
+      },
+      {
+        h: "What else should you look at?",
+        body: [
+          [
+            "Sleep: if night symptoms wake you, tell your provider. Better sleep makes everything else easier.",
+            "Your medications: some can affect weight, so bring a full list to your visit.",
+            "Other health changes: thyroid problems and blood sugar changes become more common with age, and a provider can check for them.",
+          ],
+        ],
+      },
+      {
+        h: "How can a provider help?",
+        body: [
+          "A provider looks at your whole picture: your symptoms, your history, your labs if needed, and what you have tried. At CorePhia that means a meal plan from a dietitian, an exercise plan with strength work built in, and regular follow-ups. Medication is part of the plan only if your provider decides it is clinically appropriate.",
+        ],
+      },
+    ],
+    sources: [
+      { name: "MedlinePlus: Menopause", url: "https://medlineplus.gov/menopause.html" },
+      {
+        name: "Physical Activity Guidelines for Americans",
+        url: "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines",
+      },
+      {
+        name: "NIDDK: Factors affecting weight and health",
+        url: "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/factors-affecting-weight-health",
+      },
+    ],
+  },
+  {
+    slug: "how-to-keep-weight-off",
+    published: "2026-11-26",
+    reviewed: false,
+    program: "follow-ups",
+    name: "How do you keep weight off after losing it?",
+    title: "How to Keep Weight Off After Losing It | CorePhia",
+    description:
+      "Why weight comes back for so many people, and the habits that help you keep it off: tracking, movement, follow-ups and a plan for slips.",
+    intro:
+      "Losing weight and keeping it off are two different jobs. The second one lasts longer, so it needs a plan of its own, not just the end of a diet.",
+    sections: [
+      {
+        h: "Why does weight come back?",
+        body: [
+          "Most of the time it is not one big mistake. Old routines return slowly: portions grow, workouts get skipped, weigh-ins stop. A diet that was too strict to live with also tends to end all at once, and the weight comes back with the old habits.",
+        ],
+      },
+      {
+        h: "What habits help you keep it off?",
+        body: [
+          [
+            "Keep eating the way that got you here, with a little more room. If the plan only worked because it was extreme, it will not hold.",
+            "Stay active. The U.S. Physical Activity Guidelines suggest at least 150 minutes of moderate activity a week plus strength training twice a week, and more activity helps many people hold their weight.",
+            "Weigh yourself regularly, so a small gain gets noticed while it is still small.",
+            "Protect your sleep and plan for stressful weeks, which are when routines slip.",
+          ],
+        ],
+      },
+      {
+        h: "What should you do after a slip?",
+        body: [
+          "Expect slips: holidays, travel, illness and busy months happen to everyone. What matters is getting back to the plan at the next meal, not the next Monday. If a few pounds come back, treat it as information about what changed, not as failure.",
+        ],
+      },
+      {
+        h: "Why do follow-ups still matter?",
+        body: [
+          "Checking in with your care team keeps you accountable and catches problems early. Your provider and dietitian can adjust the plan as your life changes, so it keeps fitting.",
+        ],
+      },
+    ],
+    sources: [
+      {
+        name: "NIDDK: Healthy eating and physical activity for life",
+        url: "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life",
+      },
+      {
+        name: "Physical Activity Guidelines for Americans",
+        url: "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines",
+      },
+    ],
+  },
+  {
+    slug: "lab-tests-for-weight-loss",
+    published: "2026-11-26",
+    reviewed: false,
+    program: "medical-care",
+    name: "Do you need lab tests before starting a weight loss program?",
+    title: "Lab Tests Before a Weight Loss Program | CorePhia",
+    description:
+      "Which lab tests a provider may order before or during a weight loss program, what they look for, and why not everyone needs the same ones.",
+    intro:
+      "Not always, but often. Lab tests can show health problems that affect your weight or change which plan is safe for you. Your provider decides which ones you need based on your history.",
+    sections: [
+      {
+        h: "Why would a provider order labs?",
+        body: [
+          "Some conditions make weight harder to lose or change how a plan should be built. Labs give your provider a starting point to compare against later, and they help decide whether a treatment is safe for you.",
+        ],
+      },
+      {
+        h: "Which tests are common?",
+        body: [
+          [
+            "Thyroid tests: an underactive thyroid can slow your metabolism and cause weight gain.",
+            "Hemoglobin A1C: shows your average blood sugar over the past few months and can find prediabetes or diabetes.",
+            "Cholesterol levels: a lipid panel checks your heart health.",
+            "Other tests, such as kidney and liver function, depending on your history and any treatment your provider is considering.",
+          ],
+        ],
+      },
+      {
+        h: "Does everyone get the same tests?",
+        body: [
+          "No. If you had recent labs from your regular doctor, those may be enough. Your provider looks at your age, your conditions, your medications and your family history before ordering anything.",
+        ],
+      },
+      {
+        h: "Are labs included at CorePhia?",
+        body: [
+          "The Core Complete plan includes advanced lab testing twice a year. On either plan, your provider will tell you which tests make sense for you.",
+        ],
+      },
+    ],
+    sources: [
+      { name: "MedlinePlus: Thyroid tests", url: "https://medlineplus.gov/thyroidtests.html" },
+      { name: "MedlinePlus: Hemoglobin A1C test", url: "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/" },
+      { name: "MedlinePlus: Cholesterol levels", url: "https://medlineplus.gov/lab-tests/cholesterol-levels/" },
+    ],
+  },
+  {
+    slug: "dietitian-vs-nutritionist",
+    published: "2026-11-26",
+    reviewed: false,
+    program: "dietitian-services",
+    name: "What is the difference between a dietitian and a nutritionist?",
+    title: "Dietitian vs Nutritionist | CorePhia",
+    description:
+      "What a registered dietitian's credential means, how it differs from the title nutritionist, and why it matters in a medical weight loss program.",
+    intro:
+      "A registered dietitian has a specific, regulated credential. The word nutritionist is broader, and what it means depends on who is using it. For a medical weight loss plan, that difference matters.",
+    sections: [
+      {
+        h: "What does a registered dietitian have to do?",
+        body: [
+          "A registered dietitian nutritionist (RDN) holds a credential from the Commission on Dietetic Registration. Earning it takes a degree, supervised practice, and a national exam, and keeping it requires continuing education. Many states also license dietitians.",
+        ],
+      },
+      {
+        h: "What about a nutritionist?",
+        body: [
+          "Some nutritionists have strong training. But in many places the title itself does not require a set education or exam, so it can mean very different things from one person to the next. If you are not sure, ask what credential someone holds.",
+        ],
+      },
+      {
+        h: "Why does it matter for weight loss?",
+        body: [
+          "A medical weight loss plan often involves health conditions like diabetes, high blood pressure or kidney disease, and medications that interact with food. A registered dietitian is trained to build meal plans around those, working alongside your provider.",
+        ],
+      },
+      {
+        h: "Who builds your meal plan at CorePhia?",
+        body: [
+          "A registered dietitian handles the nutrition side of your program. Your meal plan is built around how you already eat, your health and your goals, and it changes at follow-ups as you progress.",
+        ],
+      },
+    ],
+    sources: [
+      { name: "Commission on Dietetic Registration", url: "https://www.cdrnet.org/" },
+      { name: "Academy of Nutrition and Dietetics", url: "https://www.eatright.org/" },
     ],
   },
 ]

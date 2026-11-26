@@ -15,17 +15,27 @@ export default function GuidePage() {
 
   const program = programs.find((entry) => entry.slug === guide.program)
   const url = `https://corephia.com/guides/${guide.slug}`
+  const reviewed = guide.reviewed !== false
+  const reviewedOn = guide.reviewedOn ?? LAST_REVIEWED
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "MedicalWebPage",
         name: guide.name,
+        headline: guide.name,
         description: guide.description,
         url,
+        inLanguage: "en-US",
+        isPartOf: { "@id": "https://corephia.com/#website" },
+        // Answer engines favour pages that show they are current. A guide
+        // published after the last review counts its publish date as updated.
+        datePublished: guide.published,
+        dateModified: reviewed && reviewedOn > guide.published ? reviewedOn : guide.published,
         // The business, not a person: the site does not name the provider.
-        ...(guide.reviewed !== false && { lastReviewed: LAST_REVIEWED, reviewedBy: { "@id": "https://corephia.com/#business" } }),
+        ...(reviewed && { lastReviewed: reviewedOn, reviewedBy: { "@id": "https://corephia.com/#business" } }),
         publisher: { "@id": "https://corephia.com/#business" },
+        ...(guide.sources && { citation: guide.sources.map((source) => source.url) }),
       },
       {
         "@type": "BreadcrumbList",
@@ -50,7 +60,7 @@ export default function GuidePage() {
         <h1 id="guide-heading" className="font-serif text-4xl leading-tight text-balance text-ink-950 sm:text-5xl">
           {guide.name}
         </h1>
-        {guide.reviewed !== false && <ReviewedLine className="mt-4" />}
+        {reviewed && <ReviewedLine className="mt-4" date={reviewedOn} />}
         <p className="mt-8 font-serif text-xl leading-relaxed text-ink-950/80 sm:text-2xl">{guide.intro}</p>
 
         {guide.sections.map(({ h, body }) => (
@@ -72,6 +82,28 @@ export default function GuidePage() {
           </section>
         ))}
 
+        {guide.sources && (
+          <section aria-labelledby="guide-sources" className="mt-12 border-t border-ink-950/10 pt-6">
+            <h2 id="guide-sources" className="font-serif text-xl text-ink-950">
+              Sources
+            </h2>
+            <ul className="mt-3 space-y-2 text-ink-950/75">
+              {guide.sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent-dark underline underline-offset-4 hover:text-ink-950"
+                  >
+                    {source.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <nav aria-label="More guides" className="mt-12 border-t border-ink-950/10 pt-6">
           <h2 className="font-serif text-xl text-ink-950">More guides</h2>
           <ul className="mt-3 space-y-2">
@@ -88,7 +120,7 @@ export default function GuidePage() {
         </nav>
 
         <p className="mt-6 border-t border-ink-950/10 pt-6 text-sm leading-relaxed text-ink-950/70">
-          CorePhia is a weight loss program based in Tampa, Florida. This guide is general information, not medical advice. Talk to a licensed provider about your own
+          CorePhia is a weight loss program based in Tampa and open to adults anywhere in Florida. This guide is general information, not medical advice. Talk to a licensed provider about your own
           health. In an emergency, call 911.
         </p>
       </article>

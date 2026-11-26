@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async"
 import PricingSection from "../components/PricingSection"
+import QuickAnswers from "../components/QuickAnswers"
 import { PRICES_ANNOUNCED, tiers } from "../data/pricingTiers"
 
 // The two plans. Switches (plans shown, prices announced) live in
@@ -40,6 +41,16 @@ export default function Membership() {
         {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
       </Helmet>
       <PricingSection headingAs="h1" />
+      <QuickAnswers
+        id="cost-questions"
+        heading="Questions about cost"
+        questions={[
+          "How much does the program cost?",
+          "Do you accept insurance?",
+          "How do I pay?",
+          "Is medication included in the price?",
+        ]}
+      />
     </>
   )
 }

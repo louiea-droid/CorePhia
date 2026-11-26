@@ -22,7 +22,7 @@ const routes = [
   ...guides.map(({ slug }) => `/guides/${slug}`),
 ]
 
-const { render } = await import(pathToFileURL(join("dist-ssr", "entry-server.js")).href)
+const { render, faqGroups } = await import(pathToFileURL(join("dist-ssr", "entry-server.js")).href)
 const template = readFileSync("dist/index.html", "utf8")
 // The rewrite target for every other address (admin, portal, intake, 404s): the
 // plain app with no page baked in, so none of them shows the home page to crawlers.
@@ -77,5 +77,36 @@ for (const route of routes) {
   writeFileSync(file, page)
   console.log(`prerendered ${route}`)
 }
+
+// llms-full.txt: every answer the site gives, as plain text for AI crawlers,
+// built from the same data as the pages so it can't drift from them. It opens
+// with llms.txt (copied into dist by vite).
+const asText = (body) => body.map((part) => (Array.isArray(part) ? part.map((item) => `- ${item}`).join("\n") : part)).join("\n\n")
+const full = [
+  readFileSync("dist/llms.txt", "utf8").trim(),
+  "# Frequently asked questions\n\nSource: https://corephia.com/faq",
+  ...faqGroups.flatMap((group) => group.items.map(({ q, a }) => `### ${q}\n\n${a}`)),
+  "# Programs",
+  ...programs.map((program) =>
+    [
+      `## ${program.name}\n\nSource: ${SITE}/programs/${program.slug}`,
+      program.intro,
+      asText(program.whatWeDo),
+      `What you get:\n${program.whatYouGet.map((item) => `- ${item}`).join("\n")}`,
+      ...program.faqs.map(({ q, a }) => `### ${q}\n\n${a}`),
+    ].join("\n\n"),
+  ),
+  "# Guides",
+  ...guides.map((guide) =>
+    [
+      `## ${guide.name}\n\nSource: ${SITE}/guides/${guide.slug}`,
+      guide.intro,
+      ...guide.sections.map(({ h, body }) => `### ${h}\n\n${asText(body)}`),
+    ].join("\n\n"),
+  ),
+].join("\n\n")
+assert.ok(faqGroups.length && !full.includes("undefined"), "llms-full.txt: missing content")
+writeFileSync("dist/llms-full.txt", `${full}\n`)
+console.log("wrote /llms-full.txt")
 
 rmSync("dist-ssr", { recursive: true, force: true })
