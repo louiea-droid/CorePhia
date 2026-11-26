@@ -207,7 +207,7 @@ function PlanCards({ defaultValue }) {
         const price = !PRICES_ANNOUNCED
           ? "price coming soon"
           : tier.saveLabel
-            ? `$${tier.price} for the first month, then $${tier.wasPrice} a month`
+            ? `$${tier.price} for the first month`
             : `$${tier.price} a month`
         return (
           <label
@@ -232,10 +232,7 @@ function PlanCards({ defaultValue }) {
                       <span className="font-serif text-3xl">${tier.price}</span>
                       <span className="text-sm text-ink-950/70">{tier.saveLabel ? " first month" : " a month"}</span>
                       {tier.saveLabel && (
-                        <span className="block text-sm text-ink-950/70">
-                          Then ${tier.wasPrice} a month.{" "}
-                          <span className="font-semibold text-accent-dark">{tier.saveLabel}</span>
-                        </span>
+                        <span className="block text-sm font-semibold text-accent-dark">{tier.saveLabel}</span>
                       )}
                     </>
                   ) : (
