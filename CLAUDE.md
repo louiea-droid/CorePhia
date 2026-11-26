@@ -89,7 +89,7 @@ calendarMath, staffMath, `googleAnalytics.check.js` (only public pages are track
 `patientEmailState.check.js` (the admin's template and send-state rules), and
 `auditActions.check.js`, which fails if `AUDIT_ACTIONS` in `admin/lib/firebase.js` and the action
 list in `firestore.rules` drift apart) and `npm run test:rules` (Firestore rules against the
-emulator: all 54 pass as of 2026-11-20). Java 21 and a global `firebase` CLI are installed on
+emulator: all 55 pass as of 2026-11-26). Java 21 and a global `firebase` CLI are installed on
 this machine (2026-11-04). If port 8080 is taken (another project's emulator), run the tests
 with a config that moves the Firestore emulator to another port (`--config` file at the
 project root with `emulators.firestore.port`).

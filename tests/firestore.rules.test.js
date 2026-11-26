@@ -320,6 +320,23 @@ describe("public intake and contact forms", () => {
   test("the intake form's own record is accepted", async () => {
     await assertSucceeds(setDoc(doc(visitor(), "intakeRecords", "i1"), intake()))
   })
+  // The shorter intake (2026-11-26) keeps the record's shape: questions it no
+  // longer asks go out empty, and the goal is saved as its label.
+  test("a record from the shorter intake is accepted", async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(visitor(), "intakeRecords", "i1b"),
+        intake({
+          vitals: { heightFeet: "5", heightInches: "10", currentWeightLb: "300", goalWeightLb: "270", weightLossGoalRange: "Lose 10% of my weight", highestAdultWeightLb: "310" },
+          medicalHistory: { conditions: ["Multiple endocrine neoplasia type 2 (MEN 2)", "Chronic pancreatitis"], medications: "", allergies: "", surgeries: "", priorWeightLossTreatment: "", medicationInterest: "discuss" },
+          familyHistory: { conditions: ["Medullary thyroid cancer"], notes: "" },
+          socialHistory: { tobacco: "", alcohol: "", exerciseFrequency: "" },
+          nutrition: { waterIntake: "", estimatedDailyCalories: "", estimatedDailyCaloriesRange: "", mealsPerDay: "", dietNotes: "" },
+          visit: { membershipPlan: "Core", reason: "", preferredDate: "", preferredTime: "", notes: "", source: "blackfriday" },
+        }),
+      ),
+    )
+  })
   test("an intake can't carry values that break the admin", async () => {
     await assertFails(setDoc(doc(visitor(), "intakeRecords", "i2"), intake({ submittedAt: "2099-01-01" })))
     await assertFails(setDoc(doc(visitor(), "intakeRecords", "i3"), intake({ submittedAt: {} })))
