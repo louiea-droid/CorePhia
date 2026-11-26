@@ -42,4 +42,6 @@ export const offerTier = (tier, live) => {
 }
 
 // The Black Friday sign-up for this plan, or "" (then the regular one is used).
-export const offerEnrollUrl = (plan) => (offerIsLive() && OFFER[plan]?.enrollUrl) || ""
+// `live` is read once when the form opens, the same moment the plan step
+// decides which prices to show, so the link always matches the price shown.
+export const offerEnrollUrl = (plan, live) => (live && OFFER[plan]?.enrollUrl) || ""

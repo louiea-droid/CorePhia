@@ -8,7 +8,7 @@ import { PLANS_SHOWN } from "../data/pricingTiers"
 import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon, CloseIcon } from "./icons"
 import { EXACT, PLANS, SCREENS, enrollUrlFor, sectionFor } from "./intakeScreens"
 import { SET_VALUE_EVENT } from "./Select"
-import { offerEnrollUrl } from "../data/blackFriday"
+import { offerEnrollUrl, offerIsLive } from "../data/blackFriday"
 
 const MULTI_FIELDS = new Set(["conditions", "familyHistory"])
 const NONE = "None of the above"
@@ -508,6 +508,8 @@ export default function PatientIntakeForm() {
       : SCREENS[0].id,
   )
   const [direction, setDirection] = useState("forward")
+  // Black Friday, read once when the form opens (as the plan step does).
+  const [offerLive] = useState(offerIsLive)
   const [dirty, setDirty] = useState(Boolean(draft))
   const [fieldError, setFieldError] = useState("")
   // The review answer being edited: { screenIds, opener }, or null.
@@ -799,7 +801,7 @@ export default function PatientIntakeForm() {
     try {
       await submitIntakeRecord(record)
       const plan = record.visit.membershipPlan
-      setEnrollUrl(offerEnrollUrl(plan) || enrollUrlFor(plan))
+      setEnrollUrl(offerEnrollUrl(plan, offerLive) || enrollUrlFor(plan))
       setStatus("sent")
     } catch (cause) {
       // Never fall through to the confirmation screen on a failure — it tells
