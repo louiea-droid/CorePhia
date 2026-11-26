@@ -327,7 +327,9 @@ function buildIntakeRecord(form, source) {
       preferredDate: text("preferredDate"),
       preferredTime: text("preferredTime"),
       notes: text("notes"),
-      source,
+      // Only when there is a tag: rules deployed before 2026-11-20 refuse a
+      // `source` key at all, so an untagged form sends with old and new rules.
+      ...(source ? { source } : {}),
     },
     consent: {
       telehealth: checked("consentTelehealth"),
